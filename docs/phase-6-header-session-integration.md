@@ -1,6 +1,6 @@
 # Phase 6 header and session integration
 
-Status: completed in source; live backend verification remains Phase 7
+Status: completed; deployed refresh-cookie restoration remains a post-deployment follow-up
 
 ## Objective
 
@@ -57,7 +57,7 @@ No administration screens are implemented in this frontend. Any future external 
 - Links anonymous users to the localized sign-in route with the current local travel route as a return destination.
 - Applies a strict same-locale allowlist to return destinations; external, protocol-relative, auth, cross-locale, and unknown routes fall back to the localized flights page.
 - Preserves the existing language switch, currency display, mobile navigation, header dimensions, and LTR/RTL behavior.
-- Keeps identity and access-token state in memory only.
+- Keeps identity and access-token state in the shared vault, memory-only by default; controlled test builds may use the documented temporary access-token storage mode.
 
 ## Verification evidence
 
@@ -68,4 +68,4 @@ No administration screens are implemented in this frontend. Any future external 
 - Header browser coverage verifies anonymous return links, one refresh bootstrap, authenticated identity, Escape focus restoration, network retry, mobile parity, failed-backend logout cleanup, and shared session updates after sign-in.
 - Existing English/Arabic presentation checks remain overflow-free at 390px, 768px, and 1440px.
 
-Live CORS, refresh-cookie rotation, deployed identity payloads, and backend logout behavior remain Phase 7 gates.
+Local live CORS and normal login were accepted in Phase 7. Refresh-cookie rotation, deployed identity payloads, and backend logout-cookie behavior remain post-deployment release checks.

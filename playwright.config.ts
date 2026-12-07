@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  workers: 2,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   expect: { timeout: 10000 },
@@ -23,6 +24,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       PUBLIC_API_BASE_URL: '/__test_api',
+      PUBLIC_AUTH_ACCESS_TOKEN_STORAGE: 'local',
       PUBLIC_API_AIRPORTS_PATH: '/airports',
       PUBLIC_API_SEARCH_PATH: '/search',
       PUBLIC_API_OFFER_PATH: '/offers/{id}',

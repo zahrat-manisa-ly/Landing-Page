@@ -4,9 +4,19 @@ import { QueryClient } from '@tanstack/react-query';
 import { createAuthApi, type AuthApi } from '../../src/lib/api/auth/client.ts';
 import { createAuthContracts, authKeys } from '../../src/lib/api/auth/queries.ts';
 import { getQueryClient } from '../../src/lib/api/auth/query-client.ts';
-import { createAccessTokenVault } from '../../src/lib/api/auth/token-vault.ts';
+import {
+  createAccessTokenVault,
+  selectAccessTokenStorage,
+  temporaryAccessTokenStorageKey,
+  type TokenStorage,
+} from '../../src/lib/api/token-vault.ts';
 import type { LoginTransition } from '../../src/lib/api/auth/types.ts';
 import { ApiError } from '../../src/lib/api/errors.ts';
+import {
+  notificationsQueryKey,
+  securityQueryKey,
+  walletQueryKey,
+} from '../../src/lib/api/query-keys.ts';
 
 const user = {
   id: '2d61fca8-a1eb-4fe3-9868-02cfac61b5d7',
@@ -56,6 +66,38 @@ test('access token vault is memory-only and observable', () => {
   assert.equal(changes, 2);
 });
 
+function memoryStorage(initial: Record<string, string> = {}): TokenStorage {
+  const values = new Map(Object.entries(initial));
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+}
+
+test('temporary access token storage restores, rotates, clears, and removes invalid values', () => {
+  const storage = memoryStorage({ [temporaryAccessTokenStorageKey]: 'restored-token' });
+  const vault = createAccessTokenVault({ storage });
+  assert.equal(vault.get(), 'restored-token');
+
+  vault.set('rotated-token');
+  assert.equal(storage.getItem(temporaryAccessTokenStorageKey), 'rotated-token');
+  vault.clear();
+  assert.equal(vault.get(), null);
+  assert.equal(storage.getItem(temporaryAccessTokenStorageKey), null);
+
+  storage.setItem(temporaryAccessTokenStorageKey, '');
+  assert.equal(createAccessTokenVault({ storage }).get(), null);
+  assert.equal(storage.getItem(temporaryAccessTokenStorageKey), null);
+});
+
+test('memory mode removes a temporary persisted token during rollback', () => {
+  const storage = memoryStorage({ [temporaryAccessTokenStorageKey]: 'temporary-token' });
+  assert.equal(selectAccessTokenStorage('memory', storage), undefined);
+  assert.equal(storage.getItem(temporaryAccessTokenStorageKey), null);
+  assert.equal(selectAccessTokenStorage('local', storage), storage);
+});
+
 test('session bootstrap refreshes with credentials and returns no token', async () => {
   const requests: Request[] = [];
   const api = createAuthApi({
@@ -78,6 +120,25 @@ test('session bootstrap refreshes with credentials and returns no token', async 
   assert.equal(JSON.stringify(session).includes('fresh'), false);
 });
 
+test('temporary unconstrained refresh responses remain runtime-validated', async () => {
+  const malformed = [null, {}, [], { access_token: '' }, { access_token: 42 }];
+
+  for (const response of malformed) {
+    const vault = createAccessTokenVault();
+    const api = createAuthApi({
+      baseUrl: 'https://api.example.test',
+      vault,
+      fetcher: async (request) => {
+        assert.equal(path(request), '/api/v1/auth/refresh');
+        return json(response);
+      },
+    });
+
+    await assert.rejects(api.session(), isCode('invalidResponse'));
+    assert.equal(vault.get(), null);
+  }
+});
+
 test('concurrent protected requests share one refresh operation', async () => {
   let refreshes = 0;
   const api = createAuthApi({
@@ -98,7 +159,8 @@ test('concurrent protected requests share one refresh operation', async () => {
 });
 
 test('a protected 401 refreshes and retries exactly once', async () => {
-  const vault = createAccessTokenVault();
+  const storage = memoryStorage();
+  const vault = createAccessTokenVault({ storage });
   vault.set('expired');
   let profileCalls = 0;
   let refreshes = 0;
@@ -121,6 +183,7 @@ test('a protected 401 refreshes and retries exactly once', async () => {
   assert.equal(refreshes, 1);
   assert.equal(profileCalls, 2);
   assert.equal(vault.get(), 'renewed');
+  assert.equal(storage.getItem(temporaryAccessTokenStorageKey), 'renewed');
 });
 
 test('a protected 403 does not refresh or discard a valid token', async () => {
@@ -138,6 +201,19 @@ test('a protected 403 does not refresh or discard a valid token', async () => {
 
   await assert.rejects(api.currentUser(), isCode('unauthorized'));
   assert.equal(refreshes, 0);
+  assert.equal(vault.get(), 'active');
+});
+
+test('session bootstrap preserves a 403 as a permission failure', async () => {
+  const vault = createAccessTokenVault();
+  vault.set('active');
+  const api = createAuthApi({
+    baseUrl: 'https://api.example.test',
+    vault,
+    fetcher: async () => json({ detail: 'forbidden' }, 403),
+  });
+
+  await assert.rejects(api.session(), (error) => error instanceof ApiError && error.status === 403);
   assert.equal(vault.get(), 'active');
 });
 
@@ -249,8 +325,54 @@ test('successful login stores the token but returns only public session data', a
   assert.equal(JSON.stringify(result).includes('login-token'), false);
 });
 
-test('logout clears the memory token even when the backend fails', async () => {
+test('profile update sends only changed names and returns an authoritative current user', async () => {
   const vault = createAccessTokenVault();
+  vault.set('profile-token');
+  const requests: Request[] = [];
+  const updated = { ...user, first_name: 'Updated', updated_at: '2030-01-02T00:00:00Z' };
+  const api = createAuthApi({
+    baseUrl: 'https://api.example.test',
+    vault,
+    fetcher: async (request) => {
+      requests.push(request);
+      assert.equal(request.headers.get('authorization'), 'Bearer profile-token');
+      if (path(request) === '/api/v1/users/c/me') {
+        assert.equal(request.method, 'PATCH');
+        assert.deepEqual(await request.json(), { first_name: 'Updated' });
+        return json({ ...user, first_name: 'Updated' });
+      }
+      assert.equal(path(request), '/api/v1/auth/me');
+      return json(updated);
+    },
+  });
+
+  assert.deepEqual(await api.updateProfile({ first_name: 'Updated' }), updated);
+  assert.equal(requests.length, 2);
+});
+
+test('profile validation rejection does not perform the current-user refetch', async () => {
+  const vault = createAccessTokenVault();
+  vault.set('profile-token');
+  let requests = 0;
+  const api = createAuthApi({
+    baseUrl: 'https://api.example.test',
+    vault,
+    fetcher: async () => {
+      requests++;
+      return json({ detail: [] }, 422);
+    },
+  });
+
+  await assert.rejects(
+    api.updateProfile({ first_name: 'Rejected' }),
+    (error: unknown) => error instanceof ApiError && error.status === 422,
+  );
+  assert.equal(requests, 1);
+});
+
+test('logout clears the memory token even when the backend fails', async () => {
+  const storage = memoryStorage();
+  const vault = createAccessTokenVault({ storage });
   vault.set('active');
   const api = createAuthApi({
     baseUrl: 'https://api.example.test',
@@ -259,6 +381,7 @@ test('logout clears the memory token even when the backend fails', async () => {
   });
   await assert.rejects(api.logout(), isCode('server'));
   assert.equal(vault.get(), null);
+  assert.equal(storage.getItem(temporaryAccessTokenStorageKey), null);
 });
 
 test('TanStack contracts use stable keys and do not retain sensitive mutations', () => {
@@ -273,6 +396,7 @@ test('TanStack contracts use stable keys and do not retain sensitive mutations',
   assert.equal(terms.staleTime, 5 * 60 * 1000);
 
   const sensitiveMutations = [
+    contracts.updateProfile(),
     contracts.login(),
     contracts.acceptTerms(),
     contracts.selectMfa(),
@@ -318,12 +442,18 @@ test('TanStack mutations cache only public session state and logout clears auth 
   });
 
   queryClient.setQueryData(authKeys.terms(), { version: 'test' });
+  queryClient.setQueryData([...walletQueryKey, 'summary'], { balance: 'private' });
+  queryClient.setQueryData([...notificationsQueryKey, 'list'], { body: 'private' });
+  queryClient.setQueryData([...securityQueryKey, 'trusted-browsers'], { label: 'private' });
   await queryClient
     .getMutationCache()
     .build(queryClient, contracts.logout())
     .execute({ all: true });
   assert.equal(logoutAll, true);
   assert.equal(queryClient.getQueryData(authKeys.terms()), undefined);
+  assert.equal(queryClient.getQueryData([...walletQueryKey, 'summary']), undefined);
+  assert.equal(queryClient.getQueryData([...notificationsQueryKey, 'list']), undefined);
+  assert.equal(queryClient.getQueryData([...securityQueryKey, 'trusted-browsers']), undefined);
   assert.deepEqual(queryClient.getQueryData(authKeys.session()), { kind: 'anonymous' });
 });
 

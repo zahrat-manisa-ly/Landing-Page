@@ -4,6 +4,7 @@ import DesignImage from '../../components/content/DesignImage.astro';
 import GuidanceCard from '../../components/content/GuidanceCard.astro';
 import SupportCTA from '../../components/content/SupportCTA.astro';
 import FlightSearch from '../../features/search/FlightSearch';
+import BannerCarousel from '../../features/banners/BannerCarousel';
 import { languagePaths, route, t } from '../../i18n/index';
 import type { Locale } from '../../lib/domain/types';
 import { publicApiConfig } from '../../lib/api/environment';
@@ -70,6 +71,7 @@ const steps = ['stepSearch', 'stepFare', 'stepTravelers', 'stepPay'] as const;
       />
     </div>
   </section>
+  <BannerCarousel locale={locale} available={Boolean(publicApiConfig.baseUrl)} client:load />
   <section class="home-search" id="search" data-section="P-001-S03">
     <div class="home-search-inner">
       <FlightSearch locale={locale} config={publicApiConfig} client:visible /><noscript

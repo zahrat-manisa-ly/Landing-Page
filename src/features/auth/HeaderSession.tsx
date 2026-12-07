@@ -111,6 +111,18 @@ function DesktopAccount({
         <p className="account-label">{t(locale, 'signedInAs')}</p>
         <strong>{name}</strong>
         <span dir="auto">{detail}</span>
+        <a className="account-profile-link" href={route(locale, 'account/profile')}>
+          {t(locale, 'profile')}
+        </a>
+        <a className="account-security-link" href={route(locale, 'account/security')}>
+          {t(locale, 'security')}
+        </a>
+        <a className="account-notifications-link" href={route(locale, 'account/notifications')}>
+          {t(locale, 'notifications')}
+        </a>
+        <a className="account-wallet-link" href={route(locale, 'account/wallet')}>
+          {t(locale, 'wallet')}
+        </a>
         <button type="button" onClick={logout} disabled={loggingOut}>
           {t(locale, loggingOut ? 'signingOut' : 'signOut')}
         </button>
@@ -140,6 +152,18 @@ function MobileAccount({
           <small dir="auto">{detail}</small>
         </span>
       </div>
+      <a className="mobile-profile-link" href={route(locale, 'account/profile')}>
+        {t(locale, 'profile')}
+      </a>
+      <a className="mobile-security-link" href={route(locale, 'account/security')}>
+        {t(locale, 'security')}
+      </a>
+      <a className="mobile-notifications-link" href={route(locale, 'account/notifications')}>
+        {t(locale, 'notifications')}
+      </a>
+      <a className="mobile-wallet-link" href={route(locale, 'account/wallet')}>
+        {t(locale, 'wallet')}
+      </a>
       <button type="button" onClick={logout} disabled={loggingOut}>
         {t(locale, loggingOut ? 'signingOut' : 'signOut')}
       </button>

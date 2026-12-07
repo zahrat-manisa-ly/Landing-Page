@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WalletApp from '../../../features/wallet/WalletApp';
+import { languagePaths, t } from '../../../i18n/index';
+import { publicApiConfig } from '../../../lib/api/environment';
+import type { Locale } from '../../../lib/domain/types';
+import '../../../styles/wallet.css';
+
+export const getStaticPaths = languagePaths;
+export const prerender = true;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout
+  title={t(locale, 'walletTitle')}
+  description={t(locale, 'walletIntro')}
+  locale={locale}
+  noindex
+  pageClass="bg-page"
+>
+  <main class="wallet-page">
+    <header class="wallet-intro">
+      <p class="eyebrow">{t(locale, 'walletEyebrow')}</p>
+      <h1>{t(locale, 'walletTitle')}</h1>
+      <p>{t(locale, 'walletIntro')}</p>
+    </header>
+    <WalletApp locale={locale} available={Boolean(publicApiConfig.baseUrl)} client:only="react" />
+    <noscript><p class="notice">{t(locale, 'noScript')}</p></noscript>
+  </main>
+</BaseLayout>

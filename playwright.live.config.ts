@@ -1,9 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const liveApiBaseUrl = process.env.LIVE_API_BASE_URL;
+const storageMode = process.env.LIVE_AUTH_ACCESS_TOKEN_STORAGE ?? 'memory';
+const authenticatedAccountRun = process.env.LIVE_ACCOUNT_READ_ONLY === '1';
 
 if (!liveApiBaseUrl) {
   throw new Error('LIVE_API_BASE_URL is required for live backend tests.');
+}
+if (storageMode !== 'memory' && storageMode !== 'local') {
+  throw new Error('LIVE_AUTH_ACCESS_TOKEN_STORAGE must be memory or local.');
 }
 
 export default defineConfig({
@@ -13,7 +18,9 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   expect: { timeout: 10000 },
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-live' }]],
+  reporter: authenticatedAccountRun
+    ? [['dot']]
+    : [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-live' }]],
   use: {
     baseURL: 'http://localhost:4321',
     trace: 'retain-on-failure',
@@ -31,6 +38,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       PUBLIC_API_BASE_URL: liveApiBaseUrl,
+      PUBLIC_AUTH_ACCESS_TOKEN_STORAGE: storageMode,
       PUBLIC_DEFAULT_CURRENCY: 'USD',
     },
   },

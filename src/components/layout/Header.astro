@@ -225,6 +225,18 @@ const otherPath = Astro.url.pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${alternate
     font-weight: 700;
     text-transform: uppercase;
   }
+  .site-header :global(.account-profile-link),
+  .site-header :global(.account-security-link),
+  .site-header :global(.account-notifications-link),
+  .site-header :global(.account-wallet-link) {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
   .mobile-navigation {
     display: none;
   }
@@ -326,6 +338,16 @@ const otherPath = Astro.url.pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${alternate
       color: var(--action);
       font-weight: 700;
       text-align: start;
+    }
+    .mobile-navigation :global(.mobile-profile-link),
+    .mobile-navigation :global(.mobile-security-link),
+    .mobile-navigation :global(.mobile-notifications-link),
+    .mobile-navigation :global(.mobile-wallet-link) {
+      padding: 12px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
     }
   }
 </style>

@@ -4,7 +4,7 @@ The current backend foundation and customer-authentication roadmap are documente
 
 ## What exists versus what is unknown
 
-The frontend has a working request/normalization boundary, tested with synthetic responses. The actual backend's base URL, endpoint paths, wire format, authentication, rate limits, capabilities, and integration credentials were not supplied. Therefore **live integration is not complete**.
+The frontend has a working request/normalization boundary with synthetic coverage. Authentication and the read-only profile, wallet, notification, and trusted-browser operations have also been exercised against the test backend through the controlled temporary token bridge. Flight operations, production refresh-cookie behavior, rate limits, and mutation lifecycles remain incomplete, so **live integration is not complete**.
 
 The three current service operations are `airports(query)`, `search(criteria, cursor?)`, and `offer(id)`. All endpoint paths begin blank. No backend endpoints are invented in production configuration.
 
@@ -61,9 +61,39 @@ HTTP 401/403 map to an authentication error, 404 to missing data, 409/410 to cha
 
 ## Authentication and production security
 
-Customer authentication uses generated OpenAPI types and direct browser requests. The bearer access token is held only in module memory; the backend owns the `HttpOnly` refresh cookie. Authentication requests use `credentials: include`. Cross-origin access requires backend CORS and cookie configuration; it does not work merely by setting the frontend flag. No private key belongs in a public environment variable. No local/session storage is used.
+Customer authentication uses generated OpenAPI types and direct browser requests. The bearer access token is held in the shared vault and is memory-only by default; the backend owns the `HttpOnly` refresh cookie. Authentication requests use `credentials: include`. Cross-origin access requires backend CORS and cookie configuration; it does not work merely by setting a frontend flag. No private key belongs in a public environment variable. A controlled pre-deployment build may use the documented [temporary access-token storage](temporary-access-token-storage.md); production and session storage remain persistence-free.
 
 See the [browser authentication transport](phase-3-browser-auth-transport.md), [TanStack authentication contracts](phase-4-tanstack-auth-contracts.md), and [live verification phase](phase-7-live-backend-verification.md) for refresh, retry, query, CORS, and cookie behavior. Passenger data handling, payment idempotency, and signed events still require authoritative backend contracts before checkout implementation.
+
+## Customer wallet
+
+The read-only customer wallet uses generated contracts for `/api/v1/wallet/me/wallets` and `/api/v1/wallet/me/history` through the shared authenticated transport. Customers can select among returned currency wallets; each wallet's declared precision controls lossless minor-unit formatting, and the selected wallet ID is included in history requests and query keys. Monetary strings are never converted through `number`. Wallet query data is memory-only and cleared on logout. See [Phase 9](phase-9-customer-wallet-foundation.md).
+
+Customer deposits and payment actions remain later slices. Production checkout is blocked because the contract has no production customer order-creation operation; `/api/v1/orders/me/test` is development-only and is not used by the frontend.
+
+## Customer profile
+
+The basic profile uses the existing `/api/v1/auth/me` session and `PATCH /api/v1/users/c/me`. Only changed non-null first and last names are sent. The PATCH response is not used to replace the richer session shape; the frontend refetches `/api/v1/auth/me` after success and updates the shared session cache. See [Phase 10](phase-10-basic-customer-profile.md).
+
+Date of birth, profile images, identifier changes, and account deletion remain separate security-sensitive slices.
+
+## Customer notifications
+
+The authenticated notification inbox uses `GET`, `PATCH`, and `DELETE` operations under `/api/v1/notifications/me` through the shared protected transport. Lists use explicit read-status filters and integer cursor pagination. Notification bodies and optional type values are validated as text, arbitrary `data` values are discarded, and backend URLs become links only when they are safe root-relative same-origin paths. Delete-all uses the contract's bodyless `204` response. Query data is memory-only and cleared on logout. See [Phase 11](phase-11-customer-notifications.md).
+
+The `is_read_count` field is validated but not presented until live semantics are confirmed. Mobile push registration, polling, header badges, external navigation, and destructive live lifecycle verification remain excluded.
+
+## Account security
+
+Password changes and trusted-browser management use the protected operations under `/api/v1/auth/me`. Password values remain in the active form and request only; successful and failed attempts clear the fields and observed mutation variables. A successful change requests global logout and clears local customer state, while a failed logout exposes a retry instead of claiming refresh-cookie revocation. Trusted-browser records are strictly validated and are presented as MFA trust, not active sessions. See [Phase 12](phase-12-account-security.md).
+
+Trusted-browser revocations accept only the contract's bodyless `204` success response and invalidate the trusted-browser query after completion.
+
+## Public banners
+
+The home page reads `/api/v1/banners` without credentials and renders priority-ordered images in a manually controlled carousel. Banner identifiers, HTTPS URLs, image content types, expiration values, and priorities are strictly validated. The current API supplies no alt text, locale, dimensions, or navigation target, so images remain decorative and never create inferred links. Empty, unavailable, or malformed banner responses leave the existing home page intact.
+
+Identifier changes, account deletion, profile images, MFA settings/enrollment, recovery codes, and active-session management remain separate slices requiring additional contract and security review.
 
 ## Integration acceptance checklist
 

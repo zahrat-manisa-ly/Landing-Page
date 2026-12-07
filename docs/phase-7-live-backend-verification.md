@@ -1,8 +1,8 @@
 # Phase 7 live backend verification
 
-Status: in progress; blocked on test-backend CORS configuration
+Status: completed with explicit post-deployment refresh-cookie follow-up
 
-Tested: 2026-11-15 against `https://test.zahrat-manisa.ly`
+Tested: 2026-11-15 through 2026-11-22 against `https://test.zahrat-manisa.ly`
 
 ## Objective
 
@@ -73,7 +73,11 @@ Visual approval remains separately blocked until the seven exact Figma assets ar
 
 ## Verification run
 
-The test backend is reachable over HTTPS and exposes its OpenAPI document. The live document was synchronized to `openapi.json`, and frontend declarations were regenerated. The newer contract adds concrete success payloads to several authentication mutations, including registration, logout, password reset, password change, and identifier operations.
+The test backend is reachable over HTTPS and exposes its OpenAPI document. The reviewed document was synchronized to `openapi.json`, and frontend declarations were regenerated. The contract adds concrete success payloads to several authentication mutations, including registration, logout, password reset, password change, and identifier operations.
+
+Normal customer login was manually confirmed against the live backend on 2026-11-17. Credentials and returned tokens were not recorded. Reload restoration currently uses the explicitly enabled temporary access-token storage bridge; this does not verify the deployed refresh cookie.
+
+As a temporary measure for deployment testing, the `200` response from `POST /api/v1/auth/refresh` is unconstrained in OpenAPI. The frontend does not trust that response: it validates the payload at runtime, accepts only a non-empty string `access_token`, and rejects missing or malformed tokens as `invalidResponse`. Access tokens remain in memory by default; controlled test builds may enable the separately documented [temporary localStorage bridge](temporary-access-token-storage.md). The backend should restore a typed refresh response after its cookie deployment behavior is finalized.
 
 The live contract still does not define:
 
@@ -85,41 +89,55 @@ The live contract still does not define:
 
 ### CORS result
 
-Credentialed preflights to `/api/v1/auth/login` were attempted with JSON and `Authorization` headers from:
+A credentialed preflight to `/api/v1/auth/login` from `http://localhost:4321` with JSON and `Authorization` headers returns `200`, the exact origin, and `Access-Control-Allow-Credentials: true`. An unknown origin returns `400` without `Access-Control-Allow-Origin`. Wildcard origin configuration is not used.
 
-- `http://localhost:4321`
-- `http://127.0.0.1:4321`
-- `http://localhost:4322`
-- `http://127.0.0.1:4322`
+The non-mocked live Chromium gate confirms that anonymous refresh reaches the HTTPS backend, returns a browser-readable `401`, renders the anonymous sign-in state, sets no cookie, and leaves local and session storage empty.
 
-Each request returned `400` without `Access-Control-Allow-Origin`. An unknown origin was also rejected. The backend returned `Access-Control-Allow-Credentials: true`, but that does not permit browser access without an exact allowed origin. An anonymous refresh request returned `401` as expected but likewise omitted `Access-Control-Allow-Origin`.
+### Account read-only follow-up
 
-The backend must allow the exact local frontend origin before browser authentication can be tested. For the normal Astro development server, configure `http://localhost:4321`; add another origin only if that exact origin is intentionally used. Wildcard origin configuration must not be used with credentials.
+On 2026-11-22, an artifact-free headed Chromium run used a disposable password-only customer account. Credentials, tokens, cookie values, wallet values, profile values, notification bodies, browser identifiers, and browser labels were not recorded. Traces, screenshots, video, and the HTML reporter were disabled. A request interceptor blocked every mutation except login, refresh, and current-session logout before network transmission.
+
+The memory-mode login succeeded, but the backend issued no new `HttpOnly` authentication cookie. Production-style navigation and reload restoration therefore remain blocked; this run provides direct evidence that the accepted refresh-cookie follow-up is still unresolved.
+
+The controlled temporary local-token bridge then verified live `200` responses and exact credentialed CORS for:
+
+- `GET /api/v1/auth/me` on the profile route.
+- `GET /api/v1/wallet/me` and `GET /api/v1/wallet/me/history`.
+- `GET /api/v1/notifications/me`.
+- `GET /api/v1/auth/me/trusted-browsers`.
+
+All four account pages passed their runtime adapters without rendered alerts. The temporary access token was the only localStorage key, sessionStorage remained empty, current-session logout returned `200`, browser storage was cleared, and a final refresh returned `401`. No profile, wallet, notification, password, or trusted-browser data was changed.
 
 ### Local quality gates
 
 - Generated OpenAPI contract drift check passed.
 - Astro and core TypeScript checks passed with two existing `FormEvent` deprecation hints and no errors.
-- Source-boundary inspection passed for 33 TypeScript/TSX modules.
-- All 103 unit tests passed.
-- Static production build generated 23 pages.
-- All 40 mocked Chromium functional tests passed.
+- Source-boundary inspection passed for 43 TypeScript/TSX modules, with the temporary localStorage exception restricted to the token-vault module.
+- All 113 unit tests passed, including runtime validation of the temporary unconstrained refresh response and temporary-token restoration, rotation, and cleanup.
+- Static production build generated 25 pages.
+- All 44 mocked Chromium functional tests passed, including login reload restoration and logout cleanup in temporary storage mode.
 - Dependency audit reports zero known vulnerabilities after updating Astro to `7.4.12`.
 - The no-JavaScript browser test now uses Playwright's configured base URL instead of a stale hardcoded port.
 
-### Blocked live checks
+### Accepted post-deployment follow-up
 
-The following checks were not attempted with credentials because the browser cannot pass CORS yet:
+Phase 7 is closed by explicit project decision with refresh-cookie verification deferred until deployment. This deferral is not evidence that cookie refresh works. The following checks remain required before production memory mode is accepted:
 
-- Login, reload restoration, terms acceptance, MFA, and recovery codes.
-- Registration, confirmation, resend, password recovery, and invitation acceptance.
 - Refresh-cookie acceptance, attributes, sending, rotation, expiry, and deletion.
-- Current-session and all-session logout.
+- Reload restoration with `PUBLIC_AUTH_ACCESS_TOKEN_STORAGE=memory`.
+- Current-session and all-session logout cookie clearing.
 - Concurrent expired-token requests, refresh rejection, throttling, and outage handling against the live backend.
+- Live terms, MFA, recovery, registration, confirmation, resend, password recovery, and invitation paths as those backend features are enabled for release.
 
-Credentials, OTPs, tokens, and recovery codes remain excluded from source, logs, and this report. Sensitive steps will be entered manually after CORS is enabled.
+Credentials, OTPs, tokens, and recovery codes remain excluded from source, logs, and this report. Sensitive steps will be entered manually against the deployed environment.
 
-## Exit criteria
+## Completion decision
+
+Phase 7 is complete because the live contract was synchronized, exact-origin local CORS and anonymous bootstrap were verified, normal live login succeeded, the temporary deployment bridge is tested and documented, and all local release gates pass. Refresh-cookie behavior is an explicitly accepted deployment follow-up.
+
+Completing this phase does not declare authentication production-ready in memory mode.
+
+## Post-deployment release criteria
 
 Authentication is production-ready only when:
 
@@ -128,4 +146,4 @@ Authentication is production-ready only when:
 - Access-token refresh, retry, rotation, and logout behavior pass against the live backend.
 - Every customer authentication screen passes the supported browser and locale matrix.
 - Known OpenAPI gaps are resolved or explicitly accepted with documented behavior.
-- No authentication secret appears in persistent browser storage, URLs, application logs, or TanStack query data.
+- Production memory mode leaves no authentication secret in persistent browser storage, URLs, application logs, or TanStack query data; the temporary localStorage exception has been disabled and cleaned up.

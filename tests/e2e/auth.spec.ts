@@ -20,14 +20,20 @@ const currentUser = {
   roles: [],
   permissions: [],
 };
+const temporaryAccessTokenKey = 'manisa.auth.access-token.temporary';
 
 async function body(route: Route): Promise<Record<string, unknown>> {
   return route.request().postDataJSON() as Record<string, unknown>;
 }
 
 async function mockSignIn(page: Page, verifyResponse: 'token' | 'settings' = 'token') {
+  let refreshes = 0;
   await page.route('**/__test_api/api/v1/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/auth/refresh')) {
+      refreshes++;
+      return route.fulfill({ status: 401, json: { detail: 'anonymous' } });
+    }
     if (path.endsWith('/auth/login'))
       return route.fulfill({
         json: { requires_terms_acceptance: true, transaction_token: 'terms-secret' },
@@ -75,6 +81,7 @@ async function mockSignIn(page: Page, verifyResponse: 'token' | 'settings' = 'to
     if (path.endsWith('/auth/me')) return route.fulfill({ json: currentUser });
     return route.fulfill({ status: 404, json: {} });
   });
+  return { refreshes: () => refreshes };
 }
 
 async function enterCredentials(page: Page) {
@@ -86,7 +93,7 @@ async function enterCredentials(page: Page) {
 test('sign-in completes terms, WebAuthn fallback, code MFA, and public session state', async ({
   page,
 }) => {
-  await mockSignIn(page);
+  const calls = await mockSignIn(page);
   await gotoApp(page, '/en/auth/sign-in/');
   await enterCredentials(page);
   await expect(page.getByRole('heading', { name: 'Review the current terms' })).toBeVisible();
@@ -104,8 +111,21 @@ test('sign-in completes terms, WebAuthn fallback, code MFA, and public session s
     'aria-label',
     'Account: Test Traveler',
   );
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  expect(
+    await page.evaluate(
+      (key) => [localStorage.getItem(key) !== null, localStorage.length, sessionStorage.length],
+      temporaryAccessTokenKey,
+    ),
+  ).toEqual([true, 1, 0]);
   expect(page.url()).not.toContain('secret');
+  expect(calls.refreshes()).toBe(1);
+
+  await page.reload();
+  await expect(page.locator('.account-menu summary')).toHaveAttribute(
+    'aria-label',
+    'Account: Test Traveler',
+  );
+  expect(calls.refreshes()).toBe(1);
 });
 
 test('reloading an incomplete terms flow deliberately restarts sign-in', async ({ page }) => {

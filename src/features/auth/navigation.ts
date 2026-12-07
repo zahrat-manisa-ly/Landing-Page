@@ -1,7 +1,8 @@
 import { route } from '../../i18n/index.ts';
 import type { Locale } from '../../lib/domain/types.ts';
 
-const RETURN_PATH = /^\/(en|ar)\/(?:$|flights\/(?:$|results\/$|offer\/$))/;
+const RETURN_PATH =
+  /^\/(en|ar)\/(?:$|flights\/(?:$|results\/$|offer\/$)|account\/(?:wallet|profile|security|notifications)\/$)/;
 
 export function safeAuthReturnPath(locale: Locale, value: string | null): string {
   const fallback = route(locale, 'flights');

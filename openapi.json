@@ -2,6 +2,124 @@
   "openapi": "3.1.0",
   "info": { "title": "FastAPI Base", "version": "0.1.0" },
   "paths": {
+    "/api/v1/banners": {
+      "get": {
+        "tags": ["Banners"],
+        "summary": "List Banners",
+        "operationId": "list_banners_api_v1_banners_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": { "$ref": "#/components/schemas/BannerImageResponse" },
+                  "type": "array",
+                  "title": "Response List Banners Api V1 Banners Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/banners": {
+      "post": {
+        "tags": ["Admin banners"],
+        "summary": "Create Banner",
+        "operationId": "create_banner_api_v1_admin_banners_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_banner_api_v1_admin_banners_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BannerResponse" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/api/v1/admin/banners/{banner_id}": {
+      "patch": {
+        "tags": ["Admin banners"],
+        "summary": "Update Banner Priority",
+        "operationId": "update_banner_priority_api_v1_admin_banners__banner_id__patch",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "banner_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Banner Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BannerPatch" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BannerResponse" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Admin banners"],
+        "summary": "Delete Banner",
+        "operationId": "delete_banner_api_v1_admin_banners__banner_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "banner_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Banner Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/settings": {
       "get": {
         "tags": ["Admin settings"],
@@ -168,11 +286,11 @@
         "security": [{ "OAuth2PasswordBearer": [] }]
       }
     },
-    "/api/v1/admin/users/{user_id}/image": {
+    "/api/v1/users/{user_id}/image": {
       "get": {
-        "tags": ["Admin user images"],
-        "summary": "Get a user's image (users:read permission)",
-        "operationId": "user_image_api_v1_admin_users__user_id__image_get",
+        "tags": ["User images"],
+        "summary": "Resolve a profile image link",
+        "operationId": "resolve_image_api_v1_users__user_id__image_get",
         "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
@@ -864,11 +982,82 @@
         "tags": ["Wallet"],
         "summary": "Get Own Wallet",
         "operationId": "get_own_wallet_api_v1_wallet_me_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "wallet_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+              "title": "Wallet Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/OwnWalletSummary" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Wallet"],
+        "summary": "Create Own Wallet",
+        "operationId": "create_own_wallet_api_v1_wallet_me_post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdditionalWalletCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OwnWalletResponse" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/me/wallets": {
+      "get": {
+        "tags": ["Wallet"],
+        "summary": "List Own Wallets",
+        "operationId": "list_own_wallets_api_v1_wallet_me_wallets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": { "$ref": "#/components/schemas/CurrencyWalletSummary" },
+                  "type": "array",
+                  "title": "Response List Own Wallets Api V1 Wallet Me Wallets Get"
+                }
+              }
             }
           }
         },
@@ -896,6 +1085,51 @@
               "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
               "title": "Before Journal Id"
             }
+          },
+          {
+            "name": "wallet_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+              "title": "Wallet Id"
+            }
+          },
+          {
+            "name": "transaction_kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "enum": ["deposit", "wallet_transfer", "withdrawal"], "type": "string" },
+                { "type": "null" }
+              ],
+              "title": "Transaction Kind"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "enum": ["approved", "failed"], "type": "string" }, { "type": "null" }],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "withdrawal_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": ["approved", "payout_started", "unknown", "settled", "failed"],
+                  "type": "string"
+                },
+                { "type": "null" }
+              ],
+              "title": "Withdrawal Status"
+            }
           }
         ],
         "responses": {
@@ -903,7 +1137,235 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/WalletHistoryResponse" }
+                "schema": { "$ref": "#/components/schemas/CustomerWalletHistoryResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/me/deposits": {
+      "post": {
+        "tags": ["Wallet"],
+        "summary": "Deposit",
+        "operationId": "deposit_api_v1_wallet_me_deposits_post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/DepositRequest" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerDepositResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Wallet"],
+        "summary": "Customer Deposits",
+        "operationId": "customer_deposits_api_v1_wallet_me_deposits_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "default": 1, "title": "Page" }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          },
+          {
+            "name": "wallet_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+              "title": "Wallet Id"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "enum": ["tlync", "cash"], "type": "string" }, { "type": "null" }],
+              "title": "Method"
+            }
+          },
+          {
+            "name": "fulfillment_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "pending_approval",
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "fulfilled"
+                  ],
+                  "type": "string"
+                },
+                { "type": "null" }
+              ],
+              "title": "Fulfillment Status"
+            }
+          },
+          {
+            "name": "payment_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "needs_confirmation",
+                    "pending_approval",
+                    "rejected",
+                    "complete",
+                    "unknown",
+                    "not_found",
+                    "incomplete",
+                    "needs_review"
+                  ],
+                  "type": "string"
+                },
+                { "type": "null" }
+              ],
+              "title": "Payment Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PageResponse_CustomerDepositResponse_" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/me/deposits/{deposit_id}/confirm": {
+      "post": {
+        "tags": ["Wallet"],
+        "summary": "Confirm Deposit",
+        "operationId": "confirm_deposit_api_v1_wallet_me_deposits__deposit_id__confirm_post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "deposit_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Deposit Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/CustomerDepositResponse" },
+                    { "$ref": "#/components/schemas/DepositTlyncCheckoutResponse" }
+                  ],
+                  "title": "Response Confirm Deposit Api V1 Wallet Me Deposits  Deposit Id  Confirm Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/me/deposits/{deposit_id}": {
+      "get": {
+        "tags": ["Wallet"],
+        "summary": "Customer Deposit",
+        "operationId": "customer_deposit_api_v1_wallet_me_deposits__deposit_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "deposit_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Deposit Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerDepositResponse" }
               }
             }
           },
@@ -1752,6 +2214,15 @@
               "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
               "title": "After Loan Id"
             }
+          },
+          {
+            "name": "wallet_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+              "title": "Wallet Id"
+            }
           }
         ],
         "responses": {
@@ -1804,11 +2275,12 @@
         }
       }
     },
-    "/api/v1/wallet/me/loans/{loan_id}/fund": {
+    "/api/v1/wallet/me/loans/{loan_id}/actions/{action}": {
       "post": {
         "tags": ["Wallet loans"],
-        "summary": "Fund",
-        "operationId": "fund_api_v1_wallet_me_loans__loan_id__fund_post",
+        "summary": "Loan Action",
+        "description": "Select the action in Parameters. Repay and forgive require amount_minor. Fund, reject, and cancel accept an omitted body or {}.",
+        "operationId": "loan_action_api_v1_wallet_me_loans__loan_id__actions__action__post",
         "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
           {
@@ -1818,136 +2290,10 @@
             "schema": { "type": "string", "format": "uuid", "title": "Loan Id" }
           },
           {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[!-~]+$",
-              "title": "Idempotency-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/LoanResponse" } }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/wallet/me/loans/{loan_id}/reject": {
-      "post": {
-        "tags": ["Wallet loans"],
-        "summary": "Reject",
-        "operationId": "reject_api_v1_wallet_me_loans__loan_id__reject_post",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "loan_id",
+            "name": "action",
             "in": "path",
             "required": true,
-            "schema": { "type": "string", "format": "uuid", "title": "Loan Id" }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[!-~]+$",
-              "title": "Idempotency-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/LoanResponse" } }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/wallet/me/loans/{loan_id}/cancel": {
-      "post": {
-        "tags": ["Wallet loans"],
-        "summary": "Cancel",
-        "operationId": "cancel_api_v1_wallet_me_loans__loan_id__cancel_post",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "loan_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid", "title": "Loan Id" }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[!-~]+$",
-              "title": "Idempotency-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/LoanResponse" } }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/wallet/me/loans/{loan_id}/repay": {
-      "post": {
-        "tags": ["Wallet loans"],
-        "summary": "Repay",
-        "operationId": "repay_api_v1_wallet_me_loans__loan_id__repay_post",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "loan_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid", "title": "Loan Id" }
+            "schema": { "$ref": "#/components/schemas/LoanAction" }
           },
           {
             "name": "Idempotency-Key",
@@ -1963,59 +2309,24 @@
           }
         ],
         "requestBody": {
-          "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/LoanAmount" } }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/LoanResponse" } }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/LoanAmount" },
+                  { "$ref": "#/components/schemas/EmptyLoanAction" },
+                  { "type": "null" }
+                ],
+                "title": "Details"
+              },
+              "examples": {
+                "fund": { "summary": "Fund", "value": {} },
+                "reject": { "summary": "Reject", "value": {} },
+                "cancel": { "summary": "Cancel", "value": {} },
+                "repay": { "summary": "Repay principal", "value": { "amount_minor": 30000 } },
+                "forgive": { "summary": "Forgive principal", "value": { "amount_minor": 30000 } }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/v1/wallet/me/loans/{loan_id}/forgive": {
-      "post": {
-        "tags": ["Wallet loans"],
-        "summary": "Forgive",
-        "operationId": "forgive_api_v1_wallet_me_loans__loan_id__forgive_post",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "loan_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid", "title": "Loan Id" }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[!-~]+$",
-              "title": "Idempotency-Key"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/LoanAmount" } }
           }
         },
         "responses": {
@@ -2067,6 +2378,15 @@
             "in": "query",
             "required": true,
             "schema": { "type": "string", "pattern": "^[0-9]{12}$", "title": "Wallet Code" }
+          },
+          {
+            "name": "wallet_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+              "title": "Wallet Id"
+            }
           }
         ],
         "responses": {
@@ -2263,6 +2583,15 @@
               "default": 50,
               "title": "Size"
             }
+          },
+          {
+            "name": "wallet_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+              "title": "Wallet Id"
+            }
           }
         ],
         "responses": {
@@ -2384,6 +2713,9 @@
               }
             }
           },
+          "409": {
+            "description": "Insufficient available funds, an expired draft, or an idempotency conflict."
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2416,6 +2748,15 @@
               "minimum": 1,
               "default": 50,
               "title": "Size"
+            }
+          },
+          {
+            "name": "wallet_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+              "title": "Wallet Id"
             }
           }
         ],
@@ -2495,6 +2836,9 @@
                 "schema": { "$ref": "#/components/schemas/WithdrawalResponse" }
               }
             }
+          },
+          "409": {
+            "description": "The fee preview or draft expired, available funds are insufficient, or Wallet declined confirmation."
           },
           "422": {
             "description": "Validation Error",
@@ -2854,7 +3198,7 @@
       },
       "get": {
         "tags": ["Admin wallet operation"],
-        "summary": "Get withdrawal settlement evidence (wallet management permission)",
+        "summary": "Get current or settled withdrawal evidence (wallet management permission)",
         "operationId": "admin_withdrawal_evidence_api_v1_admin_wallet_withdrawals__withdrawal_id__evidence_get",
         "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
@@ -3011,174 +3355,6 @@
         }
       }
     },
-    "/api/v1/wallet/me/deposits": {
-      "post": {
-        "tags": ["Payments"],
-        "summary": "Deposit",
-        "operationId": "deposit_api_v1_wallet_me_deposits_post",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[!-~]+$",
-              "title": "Idempotency-Key"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/DepositRequest" } }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/DepositResponse" } }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": ["Payments"],
-        "summary": "Customer Deposits",
-        "operationId": "customer_deposits_api_v1_wallet_me_deposits_get",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "integer", "minimum": 1, "default": 1, "title": "Page" }
-          },
-          {
-            "name": "size",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Size"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/PageResponse_DepositResponse_" }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/wallet/me/deposits/{deposit_id}/confirm": {
-      "post": {
-        "tags": ["Payments"],
-        "summary": "Confirm Deposit",
-        "operationId": "confirm_deposit_api_v1_wallet_me_deposits__deposit_id__confirm_post",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "deposit_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid", "title": "Deposit Id" }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/WalletPaymentConfirmation" }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    { "$ref": "#/components/schemas/DepositResponse" },
-                    { "$ref": "#/components/schemas/TlyncCheckoutResponse" }
-                  ],
-                  "title": "Response Confirm Deposit Api V1 Wallet Me Deposits  Deposit Id  Confirm Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/wallet/me/deposits/{deposit_id}": {
-      "get": {
-        "tags": ["Payments"],
-        "summary": "Customer Deposit",
-        "operationId": "customer_deposit_api_v1_wallet_me_deposits__deposit_id__get",
-        "security": [{ "OAuth2PasswordBearer": [] }],
-        "parameters": [
-          {
-            "name": "deposit_id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string", "format": "uuid", "title": "Deposit Id" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/DepositResponse" } }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/orders/me/test": {
       "post": {
         "tags": ["Payments"],
@@ -3314,14 +3490,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/CheckoutCancellationResponse" }
-              }
-            }
-          },
+          "204": { "description": "Successful Response" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -3632,6 +3801,7 @@
               }
             }
           },
+          "409": { "description": "The deposit cannot be approved in its current state." },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -4886,16 +5056,7 @@
         "summary": "Remove All Trusted Browsers",
         "operationId": "remove_all_trusted_browsers_api_v1_auth_me_trusted_browsers_delete",
         "security": [{ "OAuth2PasswordBearer": [] }],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/TrustedBrowserRevocationResponse" }
-              }
-            }
-          }
-        }
+        "responses": { "204": { "description": "Successful Response" } }
       }
     },
     "/api/v1/auth/me/trusted-browsers/{browser_id}": {
@@ -4922,14 +5083,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/TrustedBrowserRevocationResponse" }
-              }
-            }
-          },
+          "204": { "description": "Successful Response" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -5666,7 +5820,7 @@
     },
     "/api/v1/admin/users/c": {
       "get": {
-        "tags": ["Admin customers"],
+        "tags": ["Admin users"],
         "summary": "Customers.List",
         "operationId": "customers_list_api_v1_admin_users_c_get",
         "security": [{ "OAuth2PasswordBearer": [] }],
@@ -5721,7 +5875,7 @@
     },
     "/api/v1/admin/users/c/{user_id}": {
       "get": {
-        "tags": ["Admin customers"],
+        "tags": ["Admin users"],
         "summary": "Customers.Get",
         "operationId": "customers_get_api_v1_admin_users_c__user_id__get",
         "security": [{ "OAuth2PasswordBearer": [] }],
@@ -5737,7 +5891,9 @@
           "200": {
             "description": "Successful Response",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponse" } }
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminCustomerDetailResponse" }
+              }
             }
           },
           "422": {
@@ -5889,7 +6045,9 @@
           "200": {
             "description": "Successful Response",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponse" } }
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminUserDetailResponse" }
+              }
             }
           },
           "422": {
@@ -6271,14 +6429,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/DeleteAllNotificationsResponse" }
-              }
-            }
-          },
+          "204": { "description": "Successful Response" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -6535,6 +6686,15 @@
         "enum": ["employee", "customer", "owner"],
         "title": "AccountType"
       },
+      "AdditionalWalletCreate": {
+        "properties": {
+          "currency_code": { "type": "string", "pattern": "^[A-Z]{3}$", "title": "Currency Code" }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["currency_code"],
+        "title": "AdditionalWalletCreate"
+      },
       "AdminCashOrderPaymentResponse": {
         "properties": {
           "reviewed_at": {
@@ -6590,6 +6750,108 @@
         ],
         "title": "AdminCashOrderPaymentResponse"
       },
+      "AdminCustomerDetailResponse": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "username": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Username" },
+          "occupation": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Occupation"
+          },
+          "employee_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Employee Id"
+          },
+          "email": {
+            "anyOf": [{ "type": "string", "format": "email" }, { "type": "null" }],
+            "title": "Email"
+          },
+          "phone_number": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Phone Number"
+          },
+          "first_name": { "type": "string", "title": "First Name" },
+          "last_name": { "type": "string", "title": "Last Name" },
+          "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
+          "updated_at": { "type": "string", "format": "date-time", "title": "Updated At" },
+          "date_of_birth": {
+            "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }],
+            "title": "Date Of Birth"
+          },
+          "image": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Image" },
+          "account_type": { "$ref": "#/components/schemas/AccountType" },
+          "is_owner": { "type": "boolean", "title": "Is Owner" },
+          "is_blocked": { "type": "boolean", "title": "Is Blocked" },
+          "image_url": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Image Url"
+          },
+          "image_url_expires_in": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Image Url Expires In"
+          },
+          "frozen": { "anyOf": [{ "type": "boolean" }, { "type": "null" }], "title": "Frozen" }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "created_at",
+          "updated_at",
+          "account_type",
+          "is_owner",
+          "is_blocked"
+        ],
+        "title": "AdminCustomerDetailResponse"
+      },
+      "AdminCustomerResponse": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "username": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Username" },
+          "occupation": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Occupation"
+          },
+          "employee_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Employee Id"
+          },
+          "email": {
+            "anyOf": [{ "type": "string", "format": "email" }, { "type": "null" }],
+            "title": "Email"
+          },
+          "phone_number": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Phone Number"
+          },
+          "first_name": { "type": "string", "title": "First Name" },
+          "last_name": { "type": "string", "title": "Last Name" },
+          "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
+          "updated_at": { "type": "string", "format": "date-time", "title": "Updated At" },
+          "date_of_birth": {
+            "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }],
+            "title": "Date Of Birth"
+          },
+          "image": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Image" },
+          "account_type": { "$ref": "#/components/schemas/AccountType" },
+          "is_owner": { "type": "boolean", "title": "Is Owner" },
+          "is_blocked": { "type": "boolean", "title": "Is Blocked" },
+          "frozen": { "anyOf": [{ "type": "boolean" }, { "type": "null" }], "title": "Frozen" }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "created_at",
+          "updated_at",
+          "account_type",
+          "is_owner",
+          "is_blocked"
+        ],
+        "title": "AdminCustomerResponse"
+      },
       "AdminDepositResponse": {
         "properties": {
           "reviewed_at": {
@@ -6604,21 +6866,21 @@
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Reviewed By Name"
           },
-          "receipt_reference": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Receipt Reference"
-          },
-          "receipt": {
-            "anyOf": [{ "$ref": "#/components/schemas/CashReceiptResponse" }, { "type": "null" }]
-          },
           "id": { "type": "string", "format": "uuid", "title": "Id" },
-          "purpose": { "type": "string", "const": "wallet_deposit", "title": "Purpose" },
           "method": { "type": "string", "enum": ["cash", "tlync"], "title": "Method" },
           "amount_minor": {
             "anyOf": [{ "type": "integer" }, { "type": "string" }],
             "title": "Amount Minor"
           },
           "currency": { "type": "string", "title": "Currency" },
+          "currency_precision": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Currency Precision"
+          },
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
           "fulfillment_status": { "type": "string", "title": "Fulfillment Status" },
           "payment_status": { "type": "string", "title": "Payment Status" },
           "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
@@ -6633,10 +6895,6 @@
           "total_deduction_minor": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Total Deduction Minor"
-          },
-          "currency_code": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Currency Code"
           },
           "expires_at": {
             "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
@@ -6654,6 +6912,18 @@
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Attempt Id"
           },
+          "purpose": { "type": "string", "const": "wallet_deposit", "title": "Purpose" },
+          "receipt": {
+            "anyOf": [{ "$ref": "#/components/schemas/CashReceiptResponse" }, { "type": "null" }]
+          },
+          "receipt_reference": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Receipt Reference"
+          },
+          "currency_code": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Currency Code"
+          },
           "user_id": { "type": "string", "format": "uuid", "title": "User Id" },
           "user_name": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
@@ -6667,16 +6937,70 @@
         "type": "object",
         "required": [
           "id",
-          "purpose",
           "method",
           "amount_minor",
           "currency",
           "fulfillment_status",
           "payment_status",
           "created_at",
+          "purpose",
           "user_id"
         ],
         "title": "AdminDepositResponse"
+      },
+      "AdminUserDetailResponse": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "username": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Username" },
+          "occupation": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Occupation"
+          },
+          "employee_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Employee Id"
+          },
+          "email": {
+            "anyOf": [{ "type": "string", "format": "email" }, { "type": "null" }],
+            "title": "Email"
+          },
+          "phone_number": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Phone Number"
+          },
+          "first_name": { "type": "string", "title": "First Name" },
+          "last_name": { "type": "string", "title": "Last Name" },
+          "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
+          "updated_at": { "type": "string", "format": "date-time", "title": "Updated At" },
+          "date_of_birth": {
+            "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }],
+            "title": "Date Of Birth"
+          },
+          "image": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Image" },
+          "account_type": { "$ref": "#/components/schemas/AccountType" },
+          "is_owner": { "type": "boolean", "title": "Is Owner" },
+          "is_blocked": { "type": "boolean", "title": "Is Blocked" },
+          "image_url": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Image Url"
+          },
+          "image_url_expires_in": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Image Url Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "created_at",
+          "updated_at",
+          "account_type",
+          "is_owner",
+          "is_blocked"
+        ],
+        "title": "AdminUserDetailResponse"
       },
       "AdminWithdrawalDetail": {
         "properties": {
@@ -6900,6 +7224,40 @@
         "enum": ["individual", "merchant", "student"],
         "title": "BankAccountType"
       },
+      "BannerImageResponse": {
+        "properties": {
+          "url": { "type": "string", "title": "Url" },
+          "expires_in": { "type": "integer", "title": "Expires In" },
+          "content_type": { "type": "string", "title": "Content Type" },
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "priority": { "type": "integer", "title": "Priority" }
+        },
+        "type": "object",
+        "required": ["url", "expires_in", "content_type", "id", "priority"],
+        "title": "BannerImageResponse"
+      },
+      "BannerPatch": {
+        "properties": {
+          "priority": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Priority"
+          }
+        },
+        "type": "object",
+        "required": ["priority"],
+        "title": "BannerPatch"
+      },
+      "BannerResponse": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "priority": { "type": "integer", "title": "Priority" }
+        },
+        "type": "object",
+        "required": ["id", "priority"],
+        "title": "BannerResponse"
+      },
       "BlockDecision": {
         "properties": {
           "wallet_code": { "type": "string", "pattern": "^[0-9]{12}$", "title": "Wallet Code" },
@@ -6944,6 +7302,24 @@
         "type": "object",
         "required": ["wallet_code", "blocked"],
         "title": "BlockResult"
+      },
+      "Body_create_banner_api_v1_admin_banners_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Priority"
+          }
+        },
+        "type": "object",
+        "required": ["file", "priority"],
+        "title": "Body_create_banner_api_v1_admin_banners_post"
       },
       "Body_token_api_v1_auth_token_post": {
         "properties": {
@@ -7110,8 +7486,10 @@
           "receipt_reference": { "type": "string", "title": "Receipt Reference" },
           "amount_minor": { "type": "integer", "title": "Amount Minor" },
           "currency": { "type": "string", "title": "Currency" },
-          "method": { "type": "string", "const": "cash", "title": "Method", "default": "cash" },
-          "purpose": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Purpose" },
+          "currency_precision": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Currency Precision"
+          },
           "order_id": {
             "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
             "title": "Order Id"
@@ -7119,6 +7497,10 @@
           "payment_id": {
             "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
             "title": "Payment Id"
+          },
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
           },
           "wallet_credit_minor": {
             "anyOf": [{ "type": "integer" }, { "type": "null" }],
@@ -7152,7 +7534,9 @@
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Approved By Name"
           },
-          "note": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Note" }
+          "note": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Note" },
+          "method": { "type": "string", "const": "cash", "title": "Method", "default": "cash" },
+          "purpose": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Purpose" }
         },
         "type": "object",
         "required": ["receipt_reference", "amount_minor", "currency"],
@@ -7182,15 +7566,6 @@
         "required": ["current_password", "new_password", "confirm_password"],
         "title": "ChangePasswordRequest"
       },
-      "CheckoutCancellationResponse": {
-        "properties": {
-          "order_id": { "type": "string", "format": "uuid", "title": "Order Id" },
-          "status": { "type": "string", "const": "cancelled", "title": "Status" }
-        },
-        "type": "object",
-        "required": ["order_id", "status"],
-        "title": "CheckoutCancellationResponse"
-      },
       "CheckoutIssueReason": {
         "type": "string",
         "enum": ["provider_cancelled", "provider_blocked", "checkout_error"],
@@ -7200,6 +7575,10 @@
       "CheckoutRequest": {
         "properties": {
           "method": { "type": "string", "enum": ["wallet", "tlync", "cash"], "title": "Method" },
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
           "coupon_code": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Coupon Code"
@@ -7335,6 +7714,36 @@
         "required": ["otp"],
         "title": "ConfirmRegistrationRequest"
       },
+      "CurrencyWalletSummary": {
+        "properties": {
+          "currency_code": { "type": "string", "title": "Currency Code" },
+          "book_balance_minor": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "title": "Book Balance Minor"
+          },
+          "reserved_minor": { "type": "string", "pattern": "^[0-9]+$", "title": "Reserved Minor" },
+          "available_balance_minor": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "title": "Available Balance Minor"
+          },
+          "wallet_id": { "type": "string", "format": "uuid", "title": "Wallet Id" },
+          "wallet_code": { "type": "string", "pattern": "^[0-9]{12}$", "title": "Wallet Code" },
+          "currency_precision": { "type": "integer", "minimum": 0.0, "title": "Currency Precision" }
+        },
+        "type": "object",
+        "required": [
+          "currency_code",
+          "book_balance_minor",
+          "reserved_minor",
+          "available_balance_minor",
+          "wallet_id",
+          "wallet_code",
+          "currency_precision"
+        ],
+        "title": "CurrencyWalletSummary"
+      },
       "CurrentUserResponse": {
         "properties": {
           "id": { "type": "string", "format": "uuid", "title": "Id" },
@@ -7389,6 +7798,141 @@
         ],
         "title": "CurrentUserResponse"
       },
+      "CustomerDepositReceipt": {
+        "properties": {
+          "receipt_reference": { "type": "string", "title": "Receipt Reference" },
+          "amount_minor": { "type": "integer", "title": "Amount Minor" },
+          "currency": { "type": "string", "title": "Currency" },
+          "currency_precision": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Currency Precision"
+          },
+          "order_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Order Id"
+          },
+          "payment_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Payment Id"
+          },
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
+          "wallet_credit_minor": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Wallet Credit Minor"
+          },
+          "fee_minor": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Fee Minor"
+          },
+          "total_deduction_minor": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Total Deduction Minor"
+          },
+          "requested_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
+            "title": "Requested At"
+          },
+          "approved_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
+            "title": "Approved At"
+          },
+          "received_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
+            "title": "Received At"
+          },
+          "user_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "User Name"
+          },
+          "approved_by_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Approved By Name"
+          },
+          "note": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Note" }
+        },
+        "type": "object",
+        "required": ["receipt_reference", "amount_minor", "currency"],
+        "title": "CustomerDepositReceipt"
+      },
+      "CustomerDepositResponse": {
+        "properties": {
+          "reviewed_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
+            "title": "Reviewed At"
+          },
+          "review_note": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Review Note"
+          },
+          "reviewed_by_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Reviewed By Name"
+          },
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "method": { "type": "string", "enum": ["cash", "tlync"], "title": "Method" },
+          "amount_minor": {
+            "anyOf": [{ "type": "integer" }, { "type": "string" }],
+            "title": "Amount Minor"
+          },
+          "currency": { "type": "string", "title": "Currency" },
+          "currency_precision": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Currency Precision"
+          },
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
+          "fulfillment_status": { "type": "string", "title": "Fulfillment Status" },
+          "payment_status": { "type": "string", "title": "Payment Status" },
+          "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
+          "deposit_reference": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Deposit Reference"
+          },
+          "fee_minor": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Fee Minor"
+          },
+          "total_deduction_minor": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Total Deduction Minor"
+          },
+          "expires_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
+            "title": "Expires At"
+          },
+          "next_action": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/components/schemas/PaymentNextAction" },
+              { "type": "null" }
+            ],
+            "title": "Next Action"
+          },
+          "attempt_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Attempt Id"
+          },
+          "receipt": {
+            "anyOf": [{ "$ref": "#/components/schemas/CustomerDepositReceipt" }, { "type": "null" }]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "method",
+          "amount_minor",
+          "currency",
+          "fulfillment_status",
+          "payment_status",
+          "created_at"
+        ],
+        "title": "CustomerDepositResponse"
+      },
       "CustomerInvitationCreate": {
         "properties": {
           "email": { "type": "string", "format": "email", "title": "Email" },
@@ -7426,7 +7970,7 @@
       "CustomerListResponse": {
         "properties": {
           "items": {
-            "items": { "$ref": "#/components/schemas/UserResponse" },
+            "items": { "$ref": "#/components/schemas/AdminCustomerResponse" },
             "type": "array",
             "title": "Items"
           },
@@ -7458,6 +8002,50 @@
         "additionalProperties": false,
         "type": "object",
         "title": "CustomerProfileUpdate"
+      },
+      "CustomerWalletHistoryItem": {
+        "properties": {
+          "journal_id": { "type": "string", "format": "uuid", "title": "Journal Id" },
+          "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
+          "book_change_minor": { "type": "string", "title": "Book Change Minor" },
+          "transaction_kind": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Transaction Kind"
+          },
+          "withdrawal_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Withdrawal Id"
+          },
+          "action": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Action" },
+          "withdrawal_status": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Withdrawal Status"
+          },
+          "reversal_of_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Reversal Of Id"
+          }
+        },
+        "type": "object",
+        "required": ["journal_id", "created_at", "book_change_minor"],
+        "title": "CustomerWalletHistoryItem"
+      },
+      "CustomerWalletHistoryResponse": {
+        "properties": {
+          "currency_code": { "type": "string", "title": "Currency Code" },
+          "items": {
+            "items": { "$ref": "#/components/schemas/CustomerWalletHistoryItem" },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_before_journal_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Next Before Journal Id"
+          }
+        },
+        "type": "object",
+        "required": ["currency_code", "items", "next_before_journal_id"],
+        "title": "CustomerWalletHistoryResponse"
       },
       "CustomerWalletMapping": {
         "properties": {
@@ -7522,14 +8110,12 @@
         "required": ["password"],
         "title": "DeleteAccountRequest"
       },
-      "DeleteAllNotificationsResponse": {
-        "properties": { "deleted": { "type": "integer", "title": "Deleted" } },
-        "type": "object",
-        "required": ["deleted"],
-        "title": "DeleteAllNotificationsResponse"
-      },
       "DepositRequest": {
         "properties": {
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
           "amount_minor": {
             "type": "integer",
             "maximum": 10000000.0,
@@ -7543,41 +8129,26 @@
         "required": ["amount_minor", "method"],
         "title": "DepositRequest"
       },
-      "DepositResponse": {
+      "DepositTlyncCheckoutResponse": {
         "properties": {
-          "reviewed_at": {
-            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
-            "title": "Reviewed At"
-          },
-          "review_note": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Review Note"
-          },
-          "reviewed_by_name": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Reviewed By Name"
-          },
-          "receipt_reference": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Receipt Reference"
-          },
-          "receipt": {
-            "anyOf": [{ "$ref": "#/components/schemas/CashReceiptResponse" }, { "type": "null" }]
-          },
           "id": { "type": "string", "format": "uuid", "title": "Id" },
-          "purpose": { "type": "string", "const": "wallet_deposit", "title": "Purpose" },
-          "method": { "type": "string", "enum": ["cash", "tlync"], "title": "Method" },
-          "amount_minor": {
-            "anyOf": [{ "type": "integer" }, { "type": "string" }],
-            "title": "Amount Minor"
-          },
-          "currency": { "type": "string", "title": "Currency" },
           "fulfillment_status": { "type": "string", "title": "Fulfillment Status" },
+          "payment_id": { "type": "string", "title": "Payment Id" },
+          "status": { "type": "string", "title": "Status" },
           "payment_status": { "type": "string", "title": "Payment Status" },
-          "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
-          "deposit_reference": {
+          "next_action": { "$ref": "#/components/schemas/PaymentNextAction" },
+          "attempt_id": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Deposit Reference"
+            "title": "Attempt Id"
+          },
+          "poll_after_ms": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Poll After Ms"
+          },
+          "method": { "type": "string", "const": "tlync", "title": "Method" },
+          "amount_minor": {
+            "anyOf": [{ "type": "string" }, { "type": "integer" }, { "type": "null" }],
+            "title": "Amount Minor"
           },
           "fee_minor": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
@@ -7587,39 +8158,24 @@
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Total Deduction Minor"
           },
-          "currency_code": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Currency Code"
-          },
           "expires_at": {
             "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
             "title": "Expires At"
           },
-          "next_action": {
-            "anyOf": [
-              { "type": "string" },
-              { "$ref": "#/components/schemas/PaymentNextAction" },
-              { "type": "null" }
-            ],
-            "title": "Next Action"
-          },
-          "attempt_id": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Attempt Id"
-          }
+          "currency": { "type": "string", "title": "Currency" }
         },
         "type": "object",
         "required": [
           "id",
-          "purpose",
-          "method",
-          "amount_minor",
-          "currency",
           "fulfillment_status",
+          "payment_id",
+          "status",
           "payment_status",
-          "created_at"
+          "next_action",
+          "method",
+          "currency"
         ],
-        "title": "DepositResponse"
+        "title": "DepositTlyncCheckoutResponse"
       },
       "EmployeeProfileUpdate": {
         "properties": {
@@ -7683,6 +8239,12 @@
         "additionalProperties": false,
         "type": "object",
         "title": "EmployeeUpdate"
+      },
+      "EmptyLoanAction": {
+        "properties": {},
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EmptyLoanAction"
       },
       "EnrollmentRequest": {
         "properties": {
@@ -8042,6 +8604,11 @@
         ],
         "title": "InvitationResponse"
       },
+      "LoanAction": {
+        "type": "string",
+        "enum": ["fund", "reject", "cancel", "repay", "forgive"],
+        "title": "LoanAction"
+      },
       "LoanAmount": {
         "properties": {
           "amount_minor": {
@@ -8086,6 +8653,10 @@
       },
       "LoanCreate": {
         "properties": {
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
           "lender_wallet_code": {
             "type": "string",
             "pattern": "^[0-9]{12}$",
@@ -8489,8 +9060,8 @@
       "NotificationResponse": {
         "properties": {
           "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "type": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Type" },
           "body": { "type": "string", "title": "Body" },
-          "icon": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Icon" },
           "url": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Url" },
           "data": { "additionalProperties": true, "type": "object", "title": "Data" },
           "is_read": { "type": "boolean", "title": "Is Read", "default": false },
@@ -8498,7 +9069,6 @@
             "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
             "title": "Read At"
           },
-          "is_todo": { "type": "boolean", "title": "Is Todo", "default": false },
           "created_at": { "type": "string", "format": "date-time", "title": "Created At" }
         },
         "type": "object",
@@ -8532,6 +9102,16 @@
         "type": "object",
         "required": ["id", "amount_minor", "currency", "description", "is_test", "status"],
         "title": "OrderResponse"
+      },
+      "OwnWalletResponse": {
+        "properties": {
+          "wallet_id": { "type": "string", "format": "uuid", "title": "Wallet Id" },
+          "wallet_code": { "type": "string", "pattern": "^[0-9]{12}$", "title": "Wallet Code" },
+          "currency_code": { "type": "string", "title": "Currency Code" }
+        },
+        "type": "object",
+        "required": ["wallet_id", "wallet_code", "currency_code"],
+        "title": "OwnWalletResponse"
       },
       "OwnWalletSummary": {
         "properties": {
@@ -8609,10 +9189,10 @@
         "required": ["items", "total", "page", "size", "pages"],
         "title": "PageResponse[BankAccountResponse]"
       },
-      "PageResponse_DepositResponse_": {
+      "PageResponse_CustomerDepositResponse_": {
         "properties": {
           "items": {
-            "items": { "$ref": "#/components/schemas/DepositResponse" },
+            "items": { "$ref": "#/components/schemas/CustomerDepositResponse" },
             "type": "array",
             "title": "Items"
           },
@@ -8623,7 +9203,7 @@
         },
         "type": "object",
         "required": ["items", "total", "page", "size", "pages"],
-        "title": "PageResponse[DepositResponse]"
+        "title": "PageResponse[CustomerDepositResponse]"
       },
       "PageResponse_PromotionGroupResponse_": {
         "properties": {
@@ -10159,15 +10739,10 @@
             "anyOf": [{ "type": "integer" }, { "type": "null" }],
             "title": "Poll After Ms"
           },
-          "purpose": { "type": "string", "title": "Purpose" },
           "method": { "type": "string", "const": "tlync", "title": "Method" },
           "amount_minor": {
             "anyOf": [{ "type": "string" }, { "type": "integer" }, { "type": "null" }],
             "title": "Amount Minor"
-          },
-          "currency_code": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Currency Code"
           },
           "fee_minor": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
@@ -10180,6 +10755,11 @@
           "expires_at": {
             "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
             "title": "Expires At"
+          },
+          "purpose": { "type": "string", "title": "Purpose" },
+          "currency_code": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Currency Code"
           }
         },
         "type": "object",
@@ -10190,8 +10770,8 @@
           "status",
           "payment_status",
           "next_action",
-          "purpose",
-          "method"
+          "method",
+          "purpose"
         ],
         "title": "TlyncCheckoutResponse"
       },
@@ -10206,6 +10786,10 @@
       },
       "TransferCreate": {
         "properties": {
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
           "recipient_wallet_code": {
             "type": "string",
             "pattern": "^[0-9]{12}$",
@@ -10284,12 +10868,6 @@
         "type": "object",
         "required": ["id", "label", "created_at", "last_used_at", "expires_at", "current"],
         "title": "TrustedBrowserResponse"
-      },
-      "TrustedBrowserRevocationResponse": {
-        "properties": { "message": { "type": "string", "title": "Message" } },
-        "type": "object",
-        "required": ["message"],
-        "title": "TrustedBrowserRevocationResponse"
       },
       "UserBlockingRequest": {
         "properties": { "is_blocked": { "type": "boolean", "title": "Is Blocked" } },
@@ -10557,19 +11135,10 @@
         "properties": {
           "journal_id": { "type": "string", "format": "uuid", "title": "Journal Id" },
           "created_at": { "type": "string", "format": "date-time", "title": "Created At" },
-          "status": { "type": "string", "title": "Status" },
           "book_change_minor": { "type": "string", "title": "Book Change Minor" },
           "transaction_kind": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Transaction Kind"
-          },
-          "resource_type": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Resource Type"
-          },
-          "resource_id": {
-            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
-            "title": "Resource Id"
           },
           "withdrawal_id": {
             "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
@@ -10583,10 +11152,19 @@
           "reversal_of_id": {
             "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
             "title": "Reversal Of Id"
+          },
+          "status": { "type": "string", "title": "Status" },
+          "resource_type": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Resource Type"
+          },
+          "resource_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Resource Id"
           }
         },
         "type": "object",
-        "required": ["journal_id", "created_at", "status", "book_change_minor"],
+        "required": ["journal_id", "created_at", "book_change_minor", "status"],
         "title": "WalletHistoryItem"
       },
       "WalletHistoryResponse": {
@@ -10737,6 +11315,10 @@
       },
       "WithdrawalCreate": {
         "properties": {
+          "wallet_id": {
+            "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }],
+            "title": "Wallet Id"
+          },
           "bankaccount_id": { "type": "string", "format": "uuid", "title": "Bankaccount Id" },
           "amount_minor": {
             "type": "integer",

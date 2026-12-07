@@ -1,6 +1,6 @@
 # Phase 5 customer authentication screens
 
-Status: completed in source; live backend verification remains Phase 7
+Status: completed; deferred live refresh-cookie checks remain post-deployment work
 
 ## Objective
 
@@ -94,4 +94,4 @@ The Phase 6 header remains intentionally unchanged. Authentication routes are av
 - `npm run build` generated 23 static pages, including 12 localized authentication pages.
 - `npm run test:e2e` passed 36 Chromium tests, including 12 authentication workflows and responsive checks.
 
-Live backend CORS, refresh-cookie, runtime error-shape, WebAuthn, and delivery-channel behavior remain Phase 7 gates.
+Normal live login and local CORS were accepted in Phase 7. Refresh-cookie, runtime error-shape, WebAuthn, and delivery-channel behavior remain post-deployment release checks.

@@ -45,7 +45,7 @@ The contract must not require the browser to submit a trusted total or infer pro
 - Keep Astro route composition and use a React island only for interactive traveler state and mutations.
 - Generate wire types from `openapi.json`; do not duplicate backend request or response schemas by hand.
 - Keep provider wire fields behind an adapter instead of exposing them in visual components.
-- Require an authenticated customer if the backend operation requires one and reuse the existing memory-only session transport.
+- Require an authenticated customer if the backend operation requires one and reuse the existing shared session transport, which is memory-only by default.
 - Do not place names, birth dates, contact details, document data, draft secrets, or access tokens in URLs, browser storage, analytics, or logs.
 - Keep incomplete form values in the active page memory only unless a separately approved persistence policy is provided.
 - Do not retain sensitive mutation variables in TanStack Query data.

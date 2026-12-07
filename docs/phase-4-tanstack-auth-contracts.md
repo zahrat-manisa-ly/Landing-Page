@@ -78,7 +78,7 @@ Server/build calls to `getQueryClient()` receive a fresh client to prevent reque
 
 Request and response types are aliases of schemas generated from `openapi.json`. Handwritten transition types adapt backend unions into stable frontend states without duplicating every wire interface.
 
-OpenAPI generation is compile-time typing, not complete runtime validation. Security-sensitive token and transition signatures receive defensive runtime checks in the authentication client. Remaining live response behavior must be validated during Phase 7.
+OpenAPI generation is compile-time typing, not complete runtime validation. Security-sensitive token and transition signatures receive defensive runtime checks in the authentication client. Phase 7 accepted normal live login; deferred refresh-cookie behavior must be validated after deployment.
 
 ## Verification evidence
 

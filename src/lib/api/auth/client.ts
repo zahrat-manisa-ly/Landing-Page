@@ -1,10 +1,14 @@
-import createClient from 'openapi-fetch';
-import type { paths } from '../generated/openapi.ts';
+import {
+  createAuthenticatedTransport,
+  type AuthenticatedFetcher,
+  type AuthenticatedTransport,
+} from '../authenticated-transport.ts';
 import { ApiError } from '../errors.ts';
-import { accessTokenVault, type AccessTokenVault } from './token-vault.ts';
+import type { AccessTokenVault } from '../token-vault.ts';
 import type {
   AuthSession,
   ConfirmRegistrationInput,
+  CustomerNameUpdate,
   CurrentTerms,
   CurrentUser,
   ForgotPasswordInput,
@@ -23,21 +27,18 @@ import type {
   VerifyMfaInput,
 } from './types.ts';
 
-type Fetcher = (input: Request) => Promise<Response>;
-type ApiResult<T> =
-  | { data: T; error?: never; response: Response }
-  | { data?: never; error: unknown; response: Response };
-
 export interface AuthApiOptions {
   baseUrl: string;
-  fetcher?: Fetcher;
+  fetcher?: AuthenticatedFetcher;
   vault?: AccessTokenVault;
+  transport?: AuthenticatedTransport;
 }
 
 export interface AuthApi {
   session(signal?: AbortSignal): Promise<AuthSession>;
   currentUser(signal?: AbortSignal): Promise<CurrentUser>;
   currentTerms(signal?: AbortSignal): Promise<CurrentTerms>;
+  updateProfile(input: CustomerNameUpdate, signal?: AbortSignal): Promise<CurrentUser>;
   login(input: LoginInput, signal?: AbortSignal): Promise<LoginTransition>;
   acceptTerms(transactionToken: string, signal?: AbortSignal): Promise<TermsTransition>;
   selectMfa(challengeToken: string, methodId: string, signal?: AbortSignal): Promise<MfaSelection>;
@@ -52,70 +53,6 @@ export interface AuthApi {
     input: InvitationAcceptanceInput,
     signal?: AbortSignal,
   ): Promise<InvitationAcceptanceResult>;
-}
-
-function normalizedBaseUrl(value: string): string {
-  if (!value.trim()) throw new ApiError('configuration');
-  let url: URL;
-  try {
-    url = new URL(
-      value,
-      typeof window === 'undefined' ? 'https://frontend.invalid' : window.location.origin,
-    );
-  } catch {
-    throw new ApiError('configuration');
-  }
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-  if (
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  )
-    throw new ApiError('configuration');
-  return url.toString().replace(/\/$/, '');
-}
-
-function apiError(response: Response): ApiError {
-  const status = response.status;
-  const code =
-    status === 401 || status === 403
-      ? 'unauthorized'
-      : status === 404
-        ? 'notFound'
-        : status === 409 || status === 410
-          ? 'expired'
-          : status === 429
-            ? 'rateLimited'
-            : 'server';
-  return new ApiError(code, status, response.headers.get('x-request-id') ?? undefined);
-}
-
-async function execute<T>(operation: () => Promise<ApiResult<T>>): Promise<NonNullable<T>> {
-  try {
-    const result = await operation();
-    if (result.error !== undefined || !result.response.ok) throw apiError(result.response);
-    if (result.data === undefined || result.data === null) throw new ApiError('invalidResponse');
-    return result.data as NonNullable<T>;
-  } catch (error) {
-    if (error instanceof ApiError || (error instanceof Error && error.name === 'AbortError'))
-      throw error;
-    if (error instanceof SyntaxError) throw new ApiError('invalidResponse');
-    throw new ApiError('network');
-  }
-}
-
-async function executeVoid<T>(operation: () => Promise<ApiResult<T>>): Promise<void> {
-  try {
-    const result = await operation();
-    if (result.error !== undefined || !result.response.ok) throw apiError(result.response);
-  } catch (error) {
-    if (error instanceof ApiError || (error instanceof Error && error.name === 'AbortError'))
-      throw error;
-    if (error instanceof SyntaxError) throw new ApiError('invalidResponse');
-    throw new ApiError('network');
-  }
 }
 
 function object(value: unknown): Record<string, unknown> | null {
@@ -163,58 +100,15 @@ function proofBody(input: VerifyMfaInput) {
 }
 
 export function createAuthApi(options: AuthApiOptions): AuthApi {
-  const vault = options.vault ?? accessTokenVault;
-  const client = createClient<paths>({
-    baseUrl: normalizedBaseUrl(options.baseUrl),
-    credentials: 'include',
-    cache: 'no-store',
-    redirect: 'error',
-    ...(options.fetcher ? { fetch: options.fetcher } : {}),
-    headers: { Accept: 'application/json' },
-  });
-  let refreshPromise: Promise<string> | null = null;
-
-  async function refresh(): Promise<string> {
-    if (!refreshPromise) {
-      refreshPromise = execute(() => client.POST('/api/v1/auth/refresh'))
-        .then((data) => {
-          const token = tokenFrom(data);
-          if (!token) throw new ApiError('invalidResponse');
-          vault.set(token);
-          return token;
-        })
-        .catch((error) => {
-          if (error instanceof ApiError && error.code === 'unauthorized') vault.clear();
-          throw error;
-        })
-        .finally(() => {
-          refreshPromise = null;
-        });
-    }
-    return refreshPromise;
-  }
-
-  async function withToken<T>(
-    operation: (token: string) => Promise<ApiResult<T>>,
-  ): Promise<NonNullable<T>> {
-    let token = vault.get() ?? (await refresh());
-    try {
-      return await execute(() => operation(token));
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error;
-      if (vault.get() === token) vault.clear();
-      token = vault.get() ?? (await refresh());
-      try {
-        return await execute(() => operation(token));
-      } catch (retryError) {
-        if (retryError instanceof ApiError && retryError.status === 401 && vault.get() === token)
-          vault.clear();
-        throw retryError;
-      }
-    }
-  }
-
-  const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+  const transport =
+    options.transport ??
+    createAuthenticatedTransport({
+      baseUrl: options.baseUrl,
+      ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+      ...(options.vault ? { vault: options.vault } : {}),
+    });
+  const { client, execute, executeVoid, bearer } = transport;
+  const withToken = transport.protected;
 
   async function currentUser(signal?: AbortSignal): Promise<CurrentUser> {
     return withToken<CurrentUser>((token) =>
@@ -228,11 +122,11 @@ export function createAuthApi(options: AuthApiOptions): AuthApi {
   ): Promise<CurrentUser> {
     const token = tokenFrom(value);
     if (!token) throw new ApiError('invalidResponse');
-    vault.set(token);
+    transport.setToken(token);
     try {
       return await execute(() => client.GET('/api/v1/auth/me', { headers: bearer(token), signal }));
     } catch (error) {
-      vault.clear();
+      transport.clearToken();
       throw error;
     }
   }
@@ -253,12 +147,21 @@ export function createAuthApi(options: AuthApiOptions): AuthApi {
       try {
         return { kind: 'authenticated', user: await currentUser(signal) };
       } catch (error) {
-        if (error instanceof ApiError && error.code === 'unauthorized')
-          return { kind: 'anonymous' };
+        if (error instanceof ApiError && error.status === 401) return { kind: 'anonymous' };
         throw error;
       }
     },
     currentUser,
+    async updateProfile(input, signal) {
+      await withToken((token) =>
+        client.PATCH('/api/v1/users/c/me', {
+          body: input,
+          headers: bearer(token),
+          signal,
+        }),
+      );
+      return currentUser(signal);
+    },
     currentTerms: (signal) => execute(() => client.GET('/api/v1/terms/current', { signal })),
     async login(input, signal) {
       const result = await execute(() =>
@@ -309,7 +212,7 @@ export function createAuthApi(options: AuthApiOptions): AuthApi {
           }),
         );
       } finally {
-        vault.clear();
+        transport.clearToken();
       }
     },
     async register(input, signal) {

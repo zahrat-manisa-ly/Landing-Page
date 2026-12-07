@@ -2,22 +2,22 @@
 
 Date: 2026-11-11
 
-Status: completed in source; live backend verification remains Phase 7
+Status: completed; deployed refresh-cookie verification remains a post-deployment follow-up
 
 ## Outcome
 
-The frontend has a typed direct-backend authentication client. Bearer access tokens remain in JavaScript memory only, while the separate backend owns the refresh token in an `HttpOnly` cookie.
+The frontend has a typed direct-backend authentication client. Bearer access tokens normally remain in JavaScript memory only, while the separate backend owns the refresh token in an `HttpOnly` cookie. A temporary, opt-in access-token persistence bridge is documented in [temporary access-token storage](temporary-access-token-storage.md).
 
-No access token is written to local storage, session storage, a URL, an environment variable, or a TanStack Query cache.
+Production memory mode does not write an access token to local storage, session storage, a URL, an environment variable, or a TanStack Query cache. Controlled pre-deployment builds may opt into the documented localStorage exception; session storage, URLs, environment values, and query data remain token-free.
 
 ## Token ownership
 
-| Value                        | Owner and location                              | Persistence                                                     |
-| ---------------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
-| Access token                 | `src/lib/api/auth/token-vault.ts` module memory | Cleared by reload, logout, or definitive authentication failure |
-| Refresh token                | Backend-issued `HttpOnly` cookie                | Controlled by backend cookie policy and remember-me behavior    |
-| Terms transaction token      | Future authentication screen memory             | Cleared by reload or flow completion                            |
-| MFA challenge/settings token | Future authentication screen memory             | Cleared by reload, expiry, or flow completion                   |
+| Value                        | Owner and location                  | Persistence                                                  |
+| ---------------------------- | ----------------------------------- | ------------------------------------------------------------ |
+| Access token                 | Shared vault; memory by default     | Temporary test mode may persist it until logout or rejection |
+| Refresh token                | Backend-issued `HttpOnly` cookie    | Controlled by backend cookie policy and remember-me behavior |
+| Terms transaction token      | Future authentication screen memory | Cleared by reload or flow completion                         |
+| MFA challenge/settings token | Future authentication screen memory | Cleared by reload, expiry, or flow completion                |
 
 The token vault supports subscriptions so independent Astro React islands can observe authentication changes without using browser storage.
 
@@ -25,7 +25,7 @@ The token vault supports subscriptions so independent Astro React islands can ob
 
 When a future consumer executes the session query:
 
-1. Use the current in-memory access token when one exists.
+1. Restore the temporary persisted access token when test mode is explicitly enabled, then use the current in-memory token when one exists.
 2. Otherwise call `POST /api/v1/auth/refresh` with `credentials: include`.
 3. Retain the returned access token in the memory vault.
 4. Call `GET /api/v1/auth/me` with `Authorization: Bearer <token>`.
@@ -41,7 +41,7 @@ A rejected refresh is anonymous only when the backend returns an authentication 
 - A protected `403` remains an authorization error and does not trigger token refresh.
 - A second `401` clears the replacement token and stops.
 - Login, terms, MFA, registration, and recovery mutations are not automatically retried.
-- Logout clears the in-memory token in `finally`, including when the backend logout call fails.
+- Logout clears the in-memory token and any enabled temporary persistence in `finally`, including when the backend logout call fails.
 
 This behavior is implemented in `src/lib/api/auth/client.ts`.
 
@@ -75,7 +75,7 @@ Cross-site deployments require `SameSite=None; Secure`. Same-site subdomains may
 
 Unit coverage verifies:
 
-- Memory-only token set, observation, and clearing.
+- Memory-only and explicitly enabled temporary token set, restoration, rotation, observation, and clearing.
 - Credentialed refresh bootstrap.
 - Access-token exclusion from returned session data.
 - Concurrent refresh deduplication.
@@ -86,4 +86,4 @@ Unit coverage verifies:
 - Anonymous bootstrap after refresh rejection.
 - Logout cleanup when the backend is unavailable.
 
-Live cookie and CORS behavior cannot be proven with the mocked unit suite and remains a Phase 7 gate.
+Live cookie behavior cannot be proven with the mocked unit suite. Phase 7 accepted this as an explicit post-deployment release gate.

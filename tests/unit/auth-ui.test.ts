@@ -38,6 +38,13 @@ test('authentication return paths allow only known local travel routes', () => {
     '/en/flights/results/?from=AAA&to=BBB',
   );
   assert.equal(safeAuthReturnPath('ar', '/ar/'), '/ar/');
+  assert.equal(safeAuthReturnPath('en', '/en/account/profile/'), '/en/account/profile/');
+  assert.equal(safeAuthReturnPath('ar', '/ar/account/wallet/'), '/ar/account/wallet/');
+  assert.equal(
+    safeAuthReturnPath('en', '/en/account/notifications/'),
+    '/en/account/notifications/',
+  );
+  assert.equal(safeAuthReturnPath('ar', '/ar/account/security/'), '/ar/account/security/');
   for (const unsafe of [
     'https://attacker.example/en/flights/',
     '//attacker.example/en/flights/',

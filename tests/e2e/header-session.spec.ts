@@ -66,10 +66,22 @@ test('authenticated desktop header bootstraps once and closes its account menu o
   expect(calls.refreshes()).toBe(1);
   await trigger.click();
   await expect(page.locator('.account-popover').getByText('traveler@example.test')).toBeVisible();
+  await expect(
+    page.locator('.account-popover').getByRole('link', { name: 'Profile' }),
+  ).toHaveAttribute('href', '/en/account/profile/');
+  await expect(
+    page.locator('.account-popover').getByRole('link', { name: 'Security' }),
+  ).toHaveAttribute('href', '/en/account/security/');
+  await expect(
+    page.locator('.account-popover').getByRole('link', { name: 'Notifications' }),
+  ).toHaveAttribute('href', '/en/account/notifications/');
+  await expect(
+    page.locator('.account-popover').getByRole('link', { name: 'Wallet' }),
+  ).toHaveAttribute('href', '/en/account/wallet/');
   await page.keyboard.press('Escape');
   await expect(page.locator('.account-menu')).not.toHaveAttribute('open', '');
   await expect(trigger).toBeFocused();
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([1, 0]);
 });
 
 test('mobile header provides identity and clears the session after failed logout', async ({
@@ -81,6 +93,9 @@ test('mobile header provides identity and clears the session after failed logout
   await page.locator('.mobile-navigation summary').click();
   await expect(page.locator('.mobile-account')).toContainText('Test Traveler');
   await expect(page.locator('.mobile-account')).toContainText('traveler@example.test');
+  await expect(
+    page.locator('.mobile-account').getByRole('link', { name: 'Security' }),
+  ).toHaveAttribute('href', '/en/account/security/');
   await page.locator('.mobile-account').getByRole('button', { name: 'Sign out' }).click();
   await expect(page.locator('#mobile-session .mobile-sign-in')).toBeAttached();
   expect(calls.logouts()).toBe(1);

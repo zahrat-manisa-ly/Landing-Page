@@ -1,7 +1,9 @@
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query';
+import { notificationsQueryKey, securityQueryKey, walletQueryKey } from '../query-keys.ts';
 import type { AuthApi } from './client.ts';
 import type {
   ConfirmRegistrationInput,
+  CustomerNameUpdate,
   ForgotPasswordInput,
   InvitationAcceptanceInput,
   LoginInput,
@@ -16,6 +18,18 @@ export const authKeys = {
   session: () => [...authKeys.all, 'session'] as const,
   terms: () => [...authKeys.all, 'terms'] as const,
 };
+
+export function clearCustomerSession(queryClient: QueryClient): void {
+  queryClient.getMutationCache().clear();
+  queryClient.removeQueries({
+    queryKey: authKeys.all,
+    predicate: (query) => query.queryKey[1] !== 'session',
+  });
+  queryClient.removeQueries({ queryKey: walletQueryKey });
+  queryClient.removeQueries({ queryKey: notificationsQueryKey });
+  queryClient.removeQueries({ queryKey: securityQueryKey });
+  queryClient.setQueryData(authKeys.session(), { kind: 'anonymous' });
+}
 
 export function createAuthContracts(api: AuthApi, queryClient: QueryClient) {
   const updateSession = (data: Awaited<ReturnType<AuthApi['session']>>) =>
@@ -35,6 +49,12 @@ export function createAuthContracts(api: AuthApi, queryClient: QueryClient) {
         queryKey: authKeys.terms(),
         queryFn: ({ signal }) => api.currentTerms(signal),
         staleTime: 5 * 60 * 1000,
+      }),
+    updateProfile: () =>
+      mutationOptions({
+        mutationFn: (input: CustomerNameUpdate) => api.updateProfile(input),
+        onSuccess: updateAuthenticated,
+        gcTime: 0,
       }),
     login: () =>
       mutationOptions({
@@ -69,10 +89,7 @@ export function createAuthContracts(api: AuthApi, queryClient: QueryClient) {
     logout: () =>
       mutationOptions({
         mutationFn: ({ all = false }: { all?: boolean }) => api.logout(all),
-        onSettled: async () => {
-          queryClient.removeQueries({ queryKey: authKeys.all });
-          updateSession({ kind: 'anonymous' });
-        },
+        onSettled: async () => clearCustomerSession(queryClient),
       }),
     register: () =>
       mutationOptions({ mutationFn: (input: RegistrationInput) => api.register(input), gcTime: 0 }),

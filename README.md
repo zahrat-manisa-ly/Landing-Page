@@ -15,17 +15,17 @@ Astro + Tailwind CSS + React islands, implemented from the selected MANISA Figma
 
 Shared navigation, footer, editorial composition, design-token theme, responsive layouts, airport autocomplete, one-way/round-trip validation, travelers/cabin controls, URL-backed search/filter state, sorting, pagination, mobile filter dialog, itinerary timelines, fare selection, and explicit empty/error/expired states are in source. A utility 404 and `/implementation/` handoff screen are also included. Arabic text is a draft requiring native-language review.
 
-Astro owns the static pages and composition. React is confined to the search, results, flight-detail, authentication, and header-session islands. There is no client-side SPA router, frontend BFF, or booking backend.
+Astro owns the static pages and composition. React is confined to the search, results, flight-detail, authentication, header-session, wallet, profile, notification, and account-security islands. There is no client-side SPA router, frontend BFF, or booking backend.
 
 ## Current verification
 
 - Offline unit tests, strict core TypeScript, full Astro/React checks, source-boundary checks, the static build, and the functional Chromium suite pass.
 - The presentation-contract suite covers all four pages in English and Arabic at 390px, 768px, and 1440px.
 - **Seven approved design image exports are missing.** Neutral, explicitly labelled asset slots remain until import; unrelated stock images are not substituted.
-- Approved visual baselines, accessibility conformance, performance auditing, and live API integration remain outstanding.
-- `npm audit` reports zero known vulnerabilities.
+- Approved visual baselines, accessibility conformance, performance auditing, production refresh-cookie behavior, and the remaining live API integration matrix remain outstanding.
+- `npm audit` reports zero known vulnerabilities with the lockfile resolving `picomatch` 4.0.7.
 
-See the [authentication phase index](docs/backend-auth-implementation-plan.md), [Phase 1 regression baseline](docs/phase-1-regression-baseline.md), [Phase 2 static/OpenAPI foundation](docs/phase-2-openapi-static-foundation.md), [Phase 3 browser auth transport](docs/phase-3-browser-auth-transport.md), [Phase 4 TanStack contracts](docs/phase-4-tanstack-auth-contracts.md), [Phase 5 auth screens](docs/phase-5-customer-auth-screens.md), [Phase 6 header integration](docs/phase-6-header-session-integration.md), [Phase 7 live verification](docs/phase-7-live-backend-verification.md), [Phase 8 traveler details](docs/phase-8-traveler-details.md), [design gaps](docs/design-gaps.md), and [implementation map](docs/implementation-map.csv).
+See the [authentication phase index](docs/backend-auth-implementation-plan.md), [Phase 1 regression baseline](docs/phase-1-regression-baseline.md), [Phase 2 static/OpenAPI foundation](docs/phase-2-openapi-static-foundation.md), [Phase 3 browser auth transport](docs/phase-3-browser-auth-transport.md), [Phase 4 TanStack contracts](docs/phase-4-tanstack-auth-contracts.md), [Phase 5 auth screens](docs/phase-5-customer-auth-screens.md), [Phase 6 header integration](docs/phase-6-header-session-integration.md), [Phase 7 live verification](docs/phase-7-live-backend-verification.md), [Phase 8 traveler details](docs/phase-8-traveler-details.md), [Phase 9 customer wallet](docs/phase-9-customer-wallet-foundation.md), [Phase 10 customer profile](docs/phase-10-basic-customer-profile.md), [Phase 11 customer notifications](docs/phase-11-customer-notifications.md), [Phase 12 account security](docs/phase-12-account-security.md), [design gaps](docs/design-gaps.md), and [implementation map](docs/implementation-map.csv).
 
 ## Start locally
 
@@ -58,6 +58,7 @@ Configure the browser-visible backend and flight settings:
 
 ```dotenv
 PUBLIC_API_BASE_URL=
+PUBLIC_AUTH_ACCESS_TOKEN_STORAGE=memory
 PUBLIC_API_AIRPORTS_PATH=
 PUBLIC_API_SEARCH_PATH=
 PUBLIC_API_OFFER_PATH=
@@ -71,7 +72,7 @@ For authentication, `PUBLIC_API_BASE_URL` is the backend origin; generated paths
 
 Map requests and responses in `src/lib/api/adapter.ts` and adjust `src/lib/api/flights.ts` where your actual contract requires additional search/session context. Do not put provider-specific field names inside visual components. See the [API integration guide](docs/api-integration.md) and the approved [authentication phase index](docs/backend-auth-implementation-plan.md).
 
-These settings are visible to the browser. **Never put secrets, private API keys, or bearer tokens in `PUBLIC_` variables.** Authentication uses a memory-only access token and the backend's `HttpOnly` refresh cookie. Direct access requires credentialed CORS for the exact frontend origin.
+These settings are visible to the browser. **Never put secrets, private API keys, or bearer tokens in `PUBLIC_` variables.** Authentication normally uses a memory-only access token and the backend's `HttpOnly` refresh cookie. The temporary value `PUBLIC_AUTH_ACCESS_TOKEN_STORAGE=local` persists only the access token for pre-deployment testing; it is an explicit XSS-sensitive exception documented in [temporary access-token storage](docs/temporary-access-token-storage.md). Direct access requires credentialed CORS for the exact frontend origin.
 
 After changing environment values, restart the development server. Rebuild when build-time public values or `SITE_URL` change.
 
@@ -82,13 +83,14 @@ The production image builds the static Astro site and serves it with unprivilege
 ```sh
 docker build -t manisa-travel-web \
   --build-arg PUBLIC_API_BASE_URL=https://api.example.com \
+  --build-arg PUBLIC_AUTH_ACCESS_TOKEN_STORAGE=local \
   --build-arg SITE_URL=https://www.example.com \
   .
 
 docker run --rm -p 8080:8080 manisa-travel-web
 ```
 
-Open `http://localhost:8080/en/`. Other optional public API build arguments match `.env.example`. Never pass passwords, tokens, private keys, or other secrets as build arguments.
+Open `http://localhost:8080/en/`. Other optional public API build arguments match `.env.example`. Never pass passwords, tokens, private keys, or other secrets as build arguments. Omit the temporary storage argument or set it to `memory` for production; the image defaults to `memory`.
 
 ## Commands
 
@@ -135,7 +137,7 @@ docs/                     Mapping, integration contract, decisions and evidence
 
 ## Boundaries of this milestone
 
-Checkout, payment, confirmation, manage-booking, accounts, support and policy pages are pending. Their navigation is explicitly unavailable, rather than linked to fake working pages. The fare selection CTA is disabled and explains that no booking or charge can be created.
+Checkout, payment, confirmation, manage-booking, remaining account-security, support, and policy pages are pending. Their navigation is explicitly unavailable, rather than linked to fake working pages. The fare selection CTA is disabled and explains that no booking or charge can be created.
 
 The 404 page is a utility fallback, not an approved conversion of P-029. The remaining Figma page conversions have not been marked complete. See `docs/remaining-pages.md`.
 

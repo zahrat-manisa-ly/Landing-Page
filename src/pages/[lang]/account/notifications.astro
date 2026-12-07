@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NotificationsApp from '../../../features/notifications/NotificationsApp';
+import { languagePaths, t } from '../../../i18n/index';
+import { publicApiConfig } from '../../../lib/api/environment';
+import type { Locale } from '../../../lib/domain/types';
+import '../../../styles/notifications.css';
+
+export const getStaticPaths = languagePaths;
+export const prerender = true;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout
+  title={t(locale, 'notificationsTitle')}
+  description={t(locale, 'notificationsIntro')}
+  locale={locale}
+  noindex
+  pageClass="bg-page"
+>
+  <main class="notifications-page">
+    <header class="notifications-intro">
+      <p class="eyebrow">{t(locale, 'notificationsEyebrow')}</p>
+      <h1>{t(locale, 'notificationsTitle')}</h1>
+      <p>{t(locale, 'notificationsIntro')}</p>
+    </header>
+    <NotificationsApp
+      locale={locale}
+      available={Boolean(publicApiConfig.baseUrl)}
+      client:only="react"
+    />
+    <noscript><p class="notice">{t(locale, 'noScript')}</p></noscript>
+  </main>
+</BaseLayout>

@@ -4,6 +4,58 @@
  */
 
 export interface paths {
+    "/api/v1/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Banners */
+        get: operations["list_banners_api_v1_banners_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Banner */
+        post: operations["create_banner_api_v1_admin_banners_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/banners/{banner_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Banner */
+        delete: operations["delete_banner_api_v1_admin_banners__banner_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Banner Priority */
+        patch: operations["update_banner_priority_api_v1_admin_banners__banner_id__patch"];
+        trace?: never;
+    };
     "/api/v1/admin/settings": {
         parameters: {
             query?: never;
@@ -75,15 +127,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/users/{user_id}/image": {
+    "/api/v1/users/{user_id}/image": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get a user's image (users:read permission) */
-        get: operations["user_image_api_v1_admin_users__user_id__image_get"];
+        /** Resolve a profile image link */
+        get: operations["resolve_image_api_v1_users__user_id__image_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -343,6 +395,24 @@ export interface paths {
         /** Get Own Wallet */
         get: operations["get_own_wallet_api_v1_wallet_me_get"];
         put?: never;
+        /** Create Own Wallet */
+        post: operations["create_own_wallet_api_v1_wallet_me_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/me/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Own Wallets */
+        get: operations["list_own_wallets_api_v1_wallet_me_wallets_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -359,6 +429,58 @@ export interface paths {
         };
         /** History */
         get: operations["history_api_v1_wallet_me_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/me/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customer Deposits */
+        get: operations["customer_deposits_api_v1_wallet_me_deposits_get"];
+        put?: never;
+        /** Deposit */
+        post: operations["deposit_api_v1_wallet_me_deposits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/me/deposits/{deposit_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Deposit */
+        post: operations["confirm_deposit_api_v1_wallet_me_deposits__deposit_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/me/deposits/{deposit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customer Deposit */
+        get: operations["customer_deposit_api_v1_wallet_me_deposits__deposit_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -712,7 +834,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/wallet/me/loans/{loan_id}/fund": {
+    "/api/v1/wallet/me/loans/{loan_id}/actions/{action}": {
         parameters: {
             query?: never;
             header?: never;
@@ -721,76 +843,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Fund */
-        post: operations["fund_api_v1_wallet_me_loans__loan_id__fund_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wallet/me/loans/{loan_id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject */
-        post: operations["reject_api_v1_wallet_me_loans__loan_id__reject_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wallet/me/loans/{loan_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel */
-        post: operations["cancel_api_v1_wallet_me_loans__loan_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wallet/me/loans/{loan_id}/repay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Repay */
-        post: operations["repay_api_v1_wallet_me_loans__loan_id__repay_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wallet/me/loans/{loan_id}/forgive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Forgive */
-        post: operations["forgive_api_v1_wallet_me_loans__loan_id__forgive_post"];
+        /**
+         * Loan Action
+         * @description Select the action in Parameters. Repay and forgive require amount_minor. Fund, reject, and cancel accept an omitted body or {}.
+         */
+        post: operations["loan_action_api_v1_wallet_me_loans__loan_id__actions__action__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1085,7 +1142,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get withdrawal settlement evidence (wallet management permission) */
+        /** Get current or settled withdrawal evidence (wallet management permission) */
         get: operations["admin_withdrawal_evidence_api_v1_admin_wallet_withdrawals__withdrawal_id__evidence_get"];
         put?: never;
         /** Upload settlement evidence (JPEG, PNG, WebP or PDF, up to 10 MiB) */
@@ -1123,58 +1180,6 @@ export interface paths {
         };
         /** Reconciliation Report */
         get: operations["reconciliation_report_api_v1_admin_payments_reconciliation_tlync__rec_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wallet/me/deposits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Customer Deposits */
-        get: operations["customer_deposits_api_v1_wallet_me_deposits_get"];
-        put?: never;
-        /** Deposit */
-        post: operations["deposit_api_v1_wallet_me_deposits_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wallet/me/deposits/{deposit_id}/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm Deposit */
-        post: operations["confirm_deposit_api_v1_wallet_me_deposits__deposit_id__confirm_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wallet/me/deposits/{deposit_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Customer Deposit */
-        get: operations["customer_deposit_api_v1_wallet_me_deposits__deposit_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2504,6 +2509,11 @@ export interface components {
          * @enum {string}
          */
         AccountType: "employee" | "customer" | "owner";
+        /** AdditionalWalletCreate */
+        AdditionalWalletCreate: {
+            /** Currency Code */
+            currency_code: string;
+        };
         /** AdminCashOrderPaymentResponse */
         AdminCashOrderPaymentResponse: {
             /** Reviewed At */
@@ -2555,6 +2565,96 @@ export interface components {
             /** Reviewed By */
             reviewed_by?: string | null;
         };
+        /** AdminCustomerDetailResponse */
+        AdminCustomerDetailResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Username */
+            username?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /** Employee Id */
+            employee_id?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Image */
+            image?: string | null;
+            account_type: components["schemas"]["AccountType"];
+            /** Is Owner */
+            is_owner: boolean;
+            /** Is Blocked */
+            is_blocked: boolean;
+            /** Image Url */
+            image_url?: string | null;
+            /** Image Url Expires In */
+            image_url_expires_in?: number | null;
+            /** Frozen */
+            frozen?: boolean | null;
+        };
+        /** AdminCustomerResponse */
+        AdminCustomerResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Username */
+            username?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /** Employee Id */
+            employee_id?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Image */
+            image?: string | null;
+            account_type: components["schemas"]["AccountType"];
+            /** Is Owner */
+            is_owner: boolean;
+            /** Is Blocked */
+            is_blocked: boolean;
+            /** Frozen */
+            frozen?: boolean | null;
+        };
         /** AdminDepositResponse */
         AdminDepositResponse: {
             /** Reviewed At */
@@ -2563,19 +2663,11 @@ export interface components {
             review_note?: string | null;
             /** Reviewed By Name */
             reviewed_by_name?: string | null;
-            /** Receipt Reference */
-            receipt_reference?: string | null;
-            receipt?: components["schemas"]["CashReceiptResponse"] | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /**
-             * Purpose
-             * @constant
-             */
-            purpose: "wallet_deposit";
             /**
              * Method
              * @enum {string}
@@ -2585,6 +2677,10 @@ export interface components {
             amount_minor: number | string;
             /** Currency */
             currency: string;
+            /** Currency Precision */
+            currency_precision?: number | null;
+            /** Wallet Id */
+            wallet_id?: string | null;
             /** Fulfillment Status */
             fulfillment_status: string;
             /** Payment Status */
@@ -2600,14 +2696,22 @@ export interface components {
             fee_minor?: string | null;
             /** Total Deduction Minor */
             total_deduction_minor?: string | null;
-            /** Currency Code */
-            currency_code?: string | null;
             /** Expires At */
             expires_at?: string | null;
             /** Next Action */
             next_action?: string | components["schemas"]["PaymentNextAction"] | null;
             /** Attempt Id */
             attempt_id?: string | null;
+            /**
+             * Purpose
+             * @constant
+             */
+            purpose: "wallet_deposit";
+            receipt?: components["schemas"]["CashReceiptResponse"] | null;
+            /** Receipt Reference */
+            receipt_reference?: string | null;
+            /** Currency Code */
+            currency_code?: string | null;
             /**
              * User Id
              * Format: uuid
@@ -2617,6 +2721,51 @@ export interface components {
             user_name?: string | null;
             /** Reviewed By */
             reviewed_by?: string | null;
+        };
+        /** AdminUserDetailResponse */
+        AdminUserDetailResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Username */
+            username?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /** Employee Id */
+            employee_id?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Image */
+            image?: string | null;
+            account_type: components["schemas"]["AccountType"];
+            /** Is Owner */
+            is_owner: boolean;
+            /** Is Blocked */
+            is_blocked: boolean;
+            /** Image Url */
+            image_url?: string | null;
+            /** Image Url Expires In */
+            image_url_expires_in?: number | null;
         };
         /** AdminWithdrawalDetail */
         AdminWithdrawalDetail: {
@@ -2786,6 +2935,37 @@ export interface components {
          * @enum {string}
          */
         BankAccountType: "individual" | "merchant" | "student";
+        /** BannerImageResponse */
+        BannerImageResponse: {
+            /** Url */
+            url: string;
+            /** Expires In */
+            expires_in: number;
+            /** Content Type */
+            content_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Priority */
+            priority: number;
+        };
+        /** BannerPatch */
+        BannerPatch: {
+            /** Priority */
+            priority: number;
+        };
+        /** BannerResponse */
+        BannerResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Priority */
+            priority: number;
+        };
         /** BlockDecision */
         BlockDecision: {
             /** Wallet Code */
@@ -2821,6 +3001,13 @@ export interface components {
             wallet_code: string;
             /** Blocked */
             blocked: boolean;
+        };
+        /** Body_create_banner_api_v1_admin_banners_post */
+        Body_create_banner_api_v1_admin_banners_post: {
+            /** File */
+            file: string;
+            /** Priority */
+            priority: number;
         };
         /** Body_token_api_v1_auth_token_post */
         Body_token_api_v1_auth_token_post: {
@@ -2958,18 +3145,14 @@ export interface components {
             amount_minor: number;
             /** Currency */
             currency: string;
-            /**
-             * Method
-             * @default cash
-             * @constant
-             */
-            method: "cash";
-            /** Purpose */
-            purpose?: string | null;
+            /** Currency Precision */
+            currency_precision?: number | null;
             /** Order Id */
             order_id?: string | null;
             /** Payment Id */
             payment_id?: string | null;
+            /** Wallet Id */
+            wallet_id?: string | null;
             /** Wallet Credit Minor */
             wallet_credit_minor?: number | null;
             /** Fee Minor */
@@ -2988,6 +3171,14 @@ export interface components {
             approved_by_name?: string | null;
             /** Note */
             note?: string | null;
+            /**
+             * Method
+             * @default cash
+             * @constant
+             */
+            method: "cash";
+            /** Purpose */
+            purpose?: string | null;
         };
         /** ChangeIdentifierRequest */
         ChangeIdentifierRequest: {
@@ -3005,19 +3196,6 @@ export interface components {
             /** Confirm Password */
             confirm_password: string;
         };
-        /** CheckoutCancellationResponse */
-        CheckoutCancellationResponse: {
-            /**
-             * Order Id
-             * Format: uuid
-             */
-            order_id: string;
-            /**
-             * Status
-             * @constant
-             */
-            status: "cancelled";
-        };
         /**
          * CheckoutIssueReason
          * @description Customer-observed checkout failure, not a financial provider status.
@@ -3031,6 +3209,8 @@ export interface components {
              * @enum {string}
              */
             method: "wallet" | "tlync" | "cash";
+            /** Wallet Id */
+            wallet_id?: string | null;
             /** Coupon Code */
             coupon_code?: string | null;
         };
@@ -3131,6 +3311,26 @@ export interface components {
             /** Device Name */
             device_name?: string | null;
         };
+        /** CurrencyWalletSummary */
+        CurrencyWalletSummary: {
+            /** Currency Code */
+            currency_code: string;
+            /** Book Balance Minor */
+            book_balance_minor: string;
+            /** Reserved Minor */
+            reserved_minor: string;
+            /** Available Balance Minor */
+            available_balance_minor: string;
+            /**
+             * Wallet Id
+             * Format: uuid
+             */
+            wallet_id: string;
+            /** Wallet Code */
+            wallet_code: string;
+            /** Currency Precision */
+            currency_precision: number;
+        };
         /** CurrentUserResponse */
         CurrentUserResponse: {
             /**
@@ -3176,6 +3376,90 @@ export interface components {
             /** Permissions */
             permissions: string[];
         };
+        /** CustomerDepositReceipt */
+        CustomerDepositReceipt: {
+            /** Receipt Reference */
+            receipt_reference: string;
+            /** Amount Minor */
+            amount_minor: number;
+            /** Currency */
+            currency: string;
+            /** Currency Precision */
+            currency_precision?: number | null;
+            /** Order Id */
+            order_id?: string | null;
+            /** Payment Id */
+            payment_id?: string | null;
+            /** Wallet Id */
+            wallet_id?: string | null;
+            /** Wallet Credit Minor */
+            wallet_credit_minor?: number | null;
+            /** Fee Minor */
+            fee_minor?: string | null;
+            /** Total Deduction Minor */
+            total_deduction_minor?: string | null;
+            /** Requested At */
+            requested_at?: string | null;
+            /** Approved At */
+            approved_at?: string | null;
+            /** Received At */
+            received_at?: string | null;
+            /** User Name */
+            user_name?: string | null;
+            /** Approved By Name */
+            approved_by_name?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** CustomerDepositResponse */
+        CustomerDepositResponse: {
+            /** Reviewed At */
+            reviewed_at?: string | null;
+            /** Review Note */
+            review_note?: string | null;
+            /** Reviewed By Name */
+            reviewed_by_name?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "tlync";
+            /** Amount Minor */
+            amount_minor: number | string;
+            /** Currency */
+            currency: string;
+            /** Currency Precision */
+            currency_precision?: number | null;
+            /** Wallet Id */
+            wallet_id?: string | null;
+            /** Fulfillment Status */
+            fulfillment_status: string;
+            /** Payment Status */
+            payment_status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deposit Reference */
+            deposit_reference?: string | null;
+            /** Fee Minor */
+            fee_minor?: string | null;
+            /** Total Deduction Minor */
+            total_deduction_minor?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Next Action */
+            next_action?: string | components["schemas"]["PaymentNextAction"] | null;
+            /** Attempt Id */
+            attempt_id?: string | null;
+            receipt?: components["schemas"]["CustomerDepositReceipt"] | null;
+        };
         /** CustomerInvitationCreate */
         CustomerInvitationCreate: {
             /**
@@ -3211,7 +3495,7 @@ export interface components {
         /** CustomerListResponse */
         CustomerListResponse: {
             /** Items */
-            items: components["schemas"]["UserResponse"][];
+            items: components["schemas"]["AdminCustomerResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -3230,6 +3514,40 @@ export interface components {
             last_name?: string | null;
             /** Date Of Birth */
             date_of_birth?: string | null;
+        };
+        /** CustomerWalletHistoryItem */
+        CustomerWalletHistoryItem: {
+            /**
+             * Journal Id
+             * Format: uuid
+             */
+            journal_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Book Change Minor */
+            book_change_minor: string;
+            /** Transaction Kind */
+            transaction_kind?: string | null;
+            /** Withdrawal Id */
+            withdrawal_id?: string | null;
+            /** Action */
+            action?: string | null;
+            /** Withdrawal Status */
+            withdrawal_status?: string | null;
+            /** Reversal Of Id */
+            reversal_of_id?: string | null;
+        };
+        /** CustomerWalletHistoryResponse */
+        CustomerWalletHistoryResponse: {
+            /** Currency Code */
+            currency_code: string;
+            /** Items */
+            items: components["schemas"]["CustomerWalletHistoryItem"][];
+            /** Next Before Journal Id */
+            next_before_journal_id: string | null;
         };
         /** CustomerWalletMapping */
         CustomerWalletMapping: {
@@ -3302,13 +3620,10 @@ export interface components {
             /** Password */
             password: string;
         };
-        /** DeleteAllNotificationsResponse */
-        DeleteAllNotificationsResponse: {
-            /** Deleted */
-            deleted: number;
-        };
         /** DepositRequest */
         DepositRequest: {
+            /** Wallet Id */
+            wallet_id?: string | null;
             /** Amount Minor */
             amount_minor: number;
             /**
@@ -3317,59 +3632,41 @@ export interface components {
              */
             method: "tlync" | "cash";
         };
-        /** DepositResponse */
-        DepositResponse: {
-            /** Reviewed At */
-            reviewed_at?: string | null;
-            /** Review Note */
-            review_note?: string | null;
-            /** Reviewed By Name */
-            reviewed_by_name?: string | null;
-            /** Receipt Reference */
-            receipt_reference?: string | null;
-            receipt?: components["schemas"]["CashReceiptResponse"] | null;
+        /** DepositTlyncCheckoutResponse */
+        DepositTlyncCheckoutResponse: {
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /**
-             * Purpose
-             * @constant
-             */
-            purpose: "wallet_deposit";
-            /**
-             * Method
-             * @enum {string}
-             */
-            method: "cash" | "tlync";
-            /** Amount Minor */
-            amount_minor: number | string;
-            /** Currency */
-            currency: string;
             /** Fulfillment Status */
             fulfillment_status: string;
+            /** Payment Id */
+            payment_id: string;
+            /** Status */
+            status: string;
             /** Payment Status */
             payment_status: string;
+            next_action: components["schemas"]["PaymentNextAction"];
+            /** Attempt Id */
+            attempt_id?: string | null;
+            /** Poll After Ms */
+            poll_after_ms?: number | null;
             /**
-             * Created At
-             * Format: date-time
+             * Method
+             * @constant
              */
-            created_at: string;
-            /** Deposit Reference */
-            deposit_reference?: string | null;
+            method: "tlync";
+            /** Amount Minor */
+            amount_minor?: string | number | null;
             /** Fee Minor */
             fee_minor?: string | null;
             /** Total Deduction Minor */
             total_deduction_minor?: string | null;
-            /** Currency Code */
-            currency_code?: string | null;
             /** Expires At */
             expires_at?: string | null;
-            /** Next Action */
-            next_action?: string | components["schemas"]["PaymentNextAction"] | null;
-            /** Attempt Id */
-            attempt_id?: string | null;
+            /** Currency */
+            currency: string;
         };
         /** EmployeeProfileUpdate */
         EmployeeProfileUpdate: {
@@ -3397,6 +3694,8 @@ export interface components {
             /** Employee Id */
             employee_id?: string | null;
         };
+        /** EmptyLoanAction */
+        EmptyLoanAction: Record<string, never>;
         /** EnrollmentRequest */
         EnrollmentRequest: {
             /** Settings Token */
@@ -3640,6 +3939,11 @@ export interface components {
             /** Accepted User Id */
             accepted_user_id: string | null;
         };
+        /**
+         * LoanAction
+         * @enum {string}
+         */
+        LoanAction: "fund" | "reject" | "cancel" | "repay" | "forgive";
         /** LoanAmount */
         LoanAmount: {
             /** Amount Minor */
@@ -3674,6 +3978,8 @@ export interface components {
         };
         /** LoanCreate */
         LoanCreate: {
+            /** Wallet Id */
+            wallet_id?: string | null;
             /** Lender Wallet Code */
             lender_wallet_code: string;
             /** Amount Minor */
@@ -3996,10 +4302,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Type */
+            type?: string | null;
             /** Body */
             body: string;
-            /** Icon */
-            icon?: string | null;
             /** Url */
             url?: string | null;
             /** Data */
@@ -4013,11 +4319,6 @@ export interface components {
             is_read: boolean;
             /** Read At */
             read_at?: string | null;
-            /**
-             * Is Todo
-             * @default false
-             */
-            is_todo: boolean;
             /**
              * Created At
              * Format: date-time
@@ -4047,6 +4348,18 @@ export interface components {
             original_amount_minor?: number | null;
             /** Reductions */
             reductions?: components["schemas"]["AppliedReduction"][] | null;
+        };
+        /** OwnWalletResponse */
+        OwnWalletResponse: {
+            /**
+             * Wallet Id
+             * Format: uuid
+             */
+            wallet_id: string;
+            /** Wallet Code */
+            wallet_code: string;
+            /** Currency Code */
+            currency_code: string;
         };
         /** OwnWalletSummary */
         OwnWalletSummary: {
@@ -4105,10 +4418,10 @@ export interface components {
             /** Pages */
             pages: number;
         };
-        /** PageResponse[DepositResponse] */
-        PageResponse_DepositResponse_: {
+        /** PageResponse[CustomerDepositResponse] */
+        PageResponse_CustomerDepositResponse_: {
             /** Items */
-            items: components["schemas"]["DepositResponse"][];
+            items: components["schemas"]["CustomerDepositResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -5295,8 +5608,6 @@ export interface components {
             attempt_id?: string | null;
             /** Poll After Ms */
             poll_after_ms?: number | null;
-            /** Purpose */
-            purpose: string;
             /**
              * Method
              * @constant
@@ -5304,14 +5615,16 @@ export interface components {
             method: "tlync";
             /** Amount Minor */
             amount_minor?: string | number | null;
-            /** Currency Code */
-            currency_code?: string | null;
             /** Fee Minor */
             fee_minor?: string | null;
             /** Total Deduction Minor */
             total_deduction_minor?: string | null;
             /** Expires At */
             expires_at?: string | null;
+            /** Purpose */
+            purpose: string;
+            /** Currency Code */
+            currency_code?: string | null;
         };
         /** TokenResponse */
         TokenResponse: {
@@ -5325,6 +5638,8 @@ export interface components {
         };
         /** TransferCreate */
         TransferCreate: {
+            /** Wallet Id */
+            wallet_id?: string | null;
             /** Recipient Wallet Code */
             recipient_wallet_code: string;
             /** Amount Minor */
@@ -5389,11 +5704,6 @@ export interface components {
             expires_at: string;
             /** Current */
             current: boolean;
-        };
-        /** TrustedBrowserRevocationResponse */
-        TrustedBrowserRevocationResponse: {
-            /** Message */
-            message: string;
         };
         /** UserBlockingRequest */
         UserBlockingRequest: {
@@ -5589,16 +5899,10 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            /** Status */
-            status: string;
             /** Book Change Minor */
             book_change_minor: string;
             /** Transaction Kind */
             transaction_kind?: string | null;
-            /** Resource Type */
-            resource_type?: string | null;
-            /** Resource Id */
-            resource_id?: string | null;
             /** Withdrawal Id */
             withdrawal_id?: string | null;
             /** Action */
@@ -5607,6 +5911,12 @@ export interface components {
             withdrawal_status?: string | null;
             /** Reversal Of Id */
             reversal_of_id?: string | null;
+            /** Status */
+            status: string;
+            /** Resource Type */
+            resource_type?: string | null;
+            /** Resource Id */
+            resource_id?: string | null;
         };
         /** WalletHistoryResponse */
         WalletHistoryResponse: {
@@ -5721,6 +6031,8 @@ export interface components {
         };
         /** WithdrawalCreate */
         WithdrawalCreate: {
+            /** Wallet Id */
+            wallet_id?: string | null;
             /**
              * Bankaccount Id
              * Format: uuid
@@ -5779,6 +6091,123 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_banners_api_v1_banners_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerImageResponse"][];
+                };
+            };
+        };
+    };
+    create_banner_api_v1_admin_banners_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_banner_api_v1_admin_banners_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_banner_api_v1_admin_banners__banner_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                banner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_banner_priority_api_v1_admin_banners__banner_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                banner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_settings_api_v1_admin_settings_get: {
         parameters: {
             query?: never;
@@ -5969,7 +6398,7 @@ export interface operations {
             };
         };
     };
-    user_image_api_v1_admin_users__user_id__image_get: {
+    resolve_image_api_v1_users__user_id__image_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6554,7 +6983,9 @@ export interface operations {
     };
     get_own_wallet_api_v1_wallet_me_get: {
         parameters: {
-            query?: never;
+            query?: {
+                wallet_id?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6570,6 +7001,68 @@ export interface operations {
                     "application/json": components["schemas"]["OwnWalletSummary"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_own_wallet_api_v1_wallet_me_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdditionalWalletCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnWalletResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_own_wallets_api_v1_wallet_me_wallets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrencyWalletSummary"][];
+                };
+            };
         };
     };
     history_api_v1_wallet_me_history_get: {
@@ -6577,6 +7070,10 @@ export interface operations {
             query?: {
                 limit?: number;
                 before_journal_id?: string | null;
+                wallet_id?: string | null;
+                transaction_kind?: ("deposit" | "wallet_transfer" | "withdrawal") | null;
+                action?: ("approved" | "failed") | null;
+                withdrawal_status?: ("approved" | "payout_started" | "unknown" | "settled" | "failed") | null;
             };
             header?: never;
             path?: never;
@@ -6590,7 +7087,140 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WalletHistoryResponse"];
+                    "application/json": components["schemas"]["CustomerWalletHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_deposits_api_v1_wallet_me_deposits_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                wallet_id?: string | null;
+                method?: ("tlync" | "cash") | null;
+                fulfillment_status?: ("draft" | "pending_approval" | "pending" | "approved" | "rejected" | "fulfilled") | null;
+                payment_status?: ("needs_confirmation" | "pending_approval" | "rejected" | "complete" | "unknown" | "not_found" | "incomplete" | "needs_review") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponse_CustomerDepositResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deposit_api_v1_wallet_me_deposits_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDepositResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_deposit_api_v1_wallet_me_deposits__deposit_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deposit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDepositResponse"] | components["schemas"]["DepositTlyncCheckoutResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_deposit_api_v1_wallet_me_deposits__deposit_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deposit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDepositResponse"];
                 };
             };
             /** @description Validation Error */
@@ -7246,6 +7876,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 after_loan_id?: string | null;
+                wallet_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -7346,7 +7977,7 @@ export interface operations {
             };
         };
     };
-    fund_api_v1_wallet_me_loans__loan_id__fund_post: {
+    loan_action_api_v1_wallet_me_loans__loan_id__actions__action__post: {
         parameters: {
             query?: never;
             header: {
@@ -7354,148 +7985,13 @@ export interface operations {
             };
             path: {
                 loan_id: string;
+                action: components["schemas"]["LoanAction"];
             };
             cookie?: never;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoanResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reject_api_v1_wallet_me_loans__loan_id__reject_post: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path: {
-                loan_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoanResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_api_v1_wallet_me_loans__loan_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path: {
-                loan_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoanResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    repay_api_v1_wallet_me_loans__loan_id__repay_post: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path: {
-                loan_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["LoanAmount"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoanResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    forgive_api_v1_wallet_me_loans__loan_id__forgive_post: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path: {
-                loan_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoanAmount"];
+                "application/json": components["schemas"]["LoanAmount"] | components["schemas"]["EmptyLoanAction"] | null;
             };
         };
         responses: {
@@ -7543,6 +8039,7 @@ export interface operations {
         parameters: {
             query: {
                 wallet_code: string;
+                wallet_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -7671,6 +8168,7 @@ export interface operations {
             query?: {
                 page?: number;
                 size?: number;
+                wallet_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -7800,6 +8298,7 @@ export interface operations {
             query?: {
                 page?: number;
                 size?: number;
+                wallet_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -7850,6 +8349,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WithdrawalResponse"];
                 };
+            };
+            /** @description Insufficient available funds, an expired draft, or an idempotency conflict. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -7912,6 +8418,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WithdrawalResponse"];
                 };
+            };
+            /** @description The fee preview or draft expired, available funds are insufficient, or Wallet declined confirmation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -8283,139 +8796,6 @@ export interface operations {
             };
         };
     };
-    customer_deposits_api_v1_wallet_me_deposits_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageResponse_DepositResponse_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    deposit_api_v1_wallet_me_deposits_post: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DepositRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepositResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirm_deposit_api_v1_wallet_me_deposits__deposit_id__confirm_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deposit_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WalletPaymentConfirmation"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepositResponse"] | components["schemas"]["TlyncCheckoutResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    customer_deposit_api_v1_wallet_me_deposits__deposit_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deposit_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepositResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     test_order_api_v1_orders_me_test_post: {
         parameters: {
             query?: never;
@@ -8529,13 +8909,11 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["CheckoutCancellationResponse"];
-                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -8769,6 +9147,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminDepositResponse"];
                 };
+            };
+            /** @description The deposit cannot be approved in its current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -9875,13 +10260,11 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["TrustedBrowserRevocationResponse"];
-                };
+                content?: never;
             };
         };
     };
@@ -9899,13 +10282,11 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["TrustedBrowserRevocationResponse"];
-                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -10615,7 +10996,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["AdminCustomerDetailResponse"];
                 };
             };
             /** @description Validation Error */
@@ -10763,7 +11144,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["AdminUserDetailResponse"];
                 };
             };
             /** @description Validation Error */
@@ -11158,13 +11539,11 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["DeleteAllNotificationsResponse"];
-                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -12,6 +12,10 @@ export type ResetPasswordInput = Schemas['ResetPasswordRequest'];
 export type InvitationAcceptanceInput = Schemas['InvitationAccept'];
 export type InvitationAcceptanceResult = Schemas['UserResponse'];
 export type CurrentUser = Schemas['CurrentUserResponse'];
+export interface CustomerNameUpdate {
+  first_name?: string;
+  last_name?: string;
+}
 export type CurrentTerms = Schemas['TermsResponse'];
 export type MfaMethod = Schemas['MfaPublicMethod'];
 export type MfaSelection = Schemas['MfaCodeSentResponse'] | Schemas['MfaWebAuthnSelectionResponse'];

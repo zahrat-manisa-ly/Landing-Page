@@ -1,0 +1,208 @@
+.profile-page {
+  width: min(100% - 48px, 1080px);
+  min-height: calc(100vh - 94px);
+  margin-inline: auto;
+  padding: 58px 0 96px;
+}
+.profile-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.65fr);
+  align-items: end;
+  gap: 48px;
+  padding-bottom: 34px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-intro .eyebrow {
+  grid-column: 1 / -1;
+  margin-bottom: -34px;
+}
+.profile-intro h1 {
+  font-size: clamp(42px, 6vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.profile-intro > p:last-child {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
+  gap: 28px;
+  margin-top: 34px;
+  align-items: start;
+}
+.profile-editor {
+  padding: 36px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.profile-editor > header {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-editor h2,
+.profile-contact h2 {
+  margin-top: 10px;
+  font-size: clamp(28px, 4vw, 38px);
+  letter-spacing: -0.025em;
+}
+.profile-editor header > p:last-child,
+.profile-contact > p {
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.profile-editor form {
+  display: grid;
+  padding-top: 28px;
+}
+.profile-field {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+}
+.profile-field:first-child {
+  margin-top: 0;
+}
+.profile-field > span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.profile-field input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.profile-field input:focus {
+  border-color: var(--action);
+  outline: 2px solid color-mix(in srgb, var(--action) 30%, transparent);
+  outline-offset: 2px;
+}
+.profile-field[data-invalid='true'] input {
+  border-color: var(--danger, #a32929);
+}
+.profile-field-error,
+.profile-error {
+  margin-top: 7px;
+  color: var(--danger, #a32929);
+  font-size: 13px;
+}
+.profile-success {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-inline-start: 3px solid var(--sea);
+  background: var(--brand-subtle);
+  color: var(--sea);
+  font-weight: 700;
+}
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+}
+.profile-actions span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.profile-contact {
+  padding: 32px;
+  background: var(--sea);
+  color: white;
+  box-shadow: var(--shadow-card);
+}
+.profile-contact .eyebrow {
+  color: var(--sun);
+}
+.profile-contact > p {
+  color: rgb(255 255 255 / 0.7);
+}
+.profile-contact dl {
+  margin-top: 28px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+.profile-contact dl div {
+  display: grid;
+  gap: 5px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+}
+.profile-contact dt,
+.profile-contact small {
+  color: rgb(255 255 255 / 0.62);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.profile-contact dd {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.profile-contact small {
+  display: block;
+  margin-top: 22px;
+  line-height: 1.6;
+}
+.profile-notice,
+.profile-sign-in {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  margin-top: 34px;
+  padding: 36px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.profile-sign-in h2 {
+  font-size: 28px;
+}
+.profile-sign-in p,
+.profile-notice p {
+  color: var(--muted);
+}
+@media (max-width: 899px) {
+  .profile-page {
+    min-height: calc(100vh - 76px);
+  }
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 639px) {
+  .profile-page {
+    width: calc(100% - 32px);
+    padding: 34px 0 64px;
+  }
+  .profile-intro {
+    display: block;
+  }
+  .profile-intro .eyebrow {
+    margin-bottom: 14px;
+  }
+  .profile-intro h1 {
+    font-size: 42px;
+  }
+  .profile-intro > p:last-child {
+    margin-top: 18px;
+  }
+  .profile-editor,
+  .profile-contact,
+  .profile-notice,
+  .profile-sign-in {
+    padding: 22px;
+  }
+  .profile-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .profile-actions .btn {
+    width: 100%;
+  }
+}
